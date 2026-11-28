@@ -158,7 +158,7 @@
       "vol_stop": false
     },
     "runner_new": {
-      "enabled": false,
+      "enabled": true,
       "min_liquidity_usd": 20000,
       "min_volume_h1_usd": 20000,
       "m5_min": 4,

@@ -389,5 +389,11 @@
    "dip",
    "momentum"
   ]
+ },
+ {
+  "id": "runner-new-on-2026-11-28",
+  "file": "config.json",
+  "path": "strategies.runner_new.enabled",
+  "value": true
  }
 ]
