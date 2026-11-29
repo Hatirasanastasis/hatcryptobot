@@ -395,5 +395,23 @@
   "file": "config.json",
   "path": "strategies.runner_new.enabled",
   "value": true
+ },
+ {
+  "id": "runner-new-more-volume_accel-2026-11-29",
+  "file": "config.json",
+  "path": "strategies.runner_new.volume_accel",
+  "value": 1.5
+ },
+ {
+  "id": "runner-new-more-m5_min-2026-11-29",
+  "file": "config.json",
+  "path": "strategies.runner_new.m5_min",
+  "value": 2
+ },
+ {
+  "id": "runner-new-more-m5_max-2026-11-29",
+  "file": "config.json",
+  "path": "strategies.runner_new.m5_max",
+  "value": 15
  }
 ]
