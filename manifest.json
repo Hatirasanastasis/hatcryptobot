@@ -1,5 +1,5 @@
 {
- "version": "1.14.1",
+ "version": "1.14.2",
  "files": {
   "bot/.env.example": "d627ccce2b4b67934a4fcca8b9ae03b0f8ee45a0de7f75e85eab22b1e72dcd95",
   "bot/GO_LIVE.md": "de661ca7a79ee277860dfe5495a11d697fd4b864cd720c0f4e7e77b466b82001",
@@ -22,10 +22,10 @@
   "bot/smartmoney.py": "61332032ffcf7e705905356a0349add13e821395f959766e1745eddefdb64b71",
   "bot/sniper.py": "0ad3a23d1fe8e32434ee72f6a459c322a4f22c6bdbf848808bff1adaef94cfa1",
   "bot/social.py": "6602ea74cdcc0026883fa24be0292a9706c5bba72d53509b6f181417fa30a673",
-  "bot/strategy.py": "c8c0b60e4ccd17fcb0a7eadc8eaec0a6561a727dc6a79579e0c29972f138149a",
+  "bot/strategy.py": "960536ce09666253ce08b7890f2772c4a66a86876060198b0c019b81fa2515aa",
   "bot/stream.py": "86d4ab6de0f2fef5ec9f5732fbcf98f3b77d0e934dc89eae8342b2e3f8d98757",
   "bot/wallets.json": "dd079e8f94ee041def1561098d89936200b8a631e7bcbe1d0bd943a3fad38e3d",
   "ui.html": "7f09e5ca5e0c05cff9f32d49a63ecab1dc07eaf2b6367793e169b6bed786d973",
-  "app/hatcryptobot.py": "7426d9a4c1eeb6172b96f514b99b0beb31730fa4819576ea303e8ceecaeb0bc3"
+  "app/hatcryptobot.py": "d11accf0d1770f786e326bb238e00cf99aebc79f965bd9f01f86efceae159fe6"
  }
 }

@@ -388,6 +388,9 @@ def exit_step(cfg, s, p, value, liq, now_s):
     if jackpot and chg >= jackpot:
         # a huge fast gain on a meme coin is where rug pulls happen: bank all of it
         return 1.0, f"jackpot +{chg:.0f}% — banked before a rug can take it"
+    if p.get("took_profit") and chg <= s["breakeven_lock_pct"]:
+        # part of the win is already banked: the rest may not turn the trade into a loss
+        return 1.0, f"breakeven after take-profit (was +{peak_gain:.0f}%, now {chg:+.0f}%)"
     if peak_gain >= min(s["breakeven_trigger_pct"], s["trail_activate_pct"]) and chg <= s["breakeven_lock_pct"]:
         # once the trailing stop is armed, a winner may not turn into a loss
         return 1.0, f"breakeven stop (was +{peak_gain:.0f}%, now {chg:+.0f}%)"
