@@ -450,7 +450,8 @@ def vol_stop(cfg, s, vol10):
         return None
     base = s["stop_loss_pct"]
     want = v.get("noise_mult", 2.5) * vol10 * 100 * 5 ** 0.5
-    return round(max(base * v.get("min_frac", 0.7), min(base * v.get("max_frac", 1.4), want)), 1)
+    # never wider than the stop the proof check tested with: a wider live stop meant bigger losses than proven
+    return round(max(base * v.get("min_frac", 0.7), min(base * min(v.get("max_frac", 1.4), 1.0), want)), 1)
 
 
 def position_size(cfg, s, equity, cash, mult):
