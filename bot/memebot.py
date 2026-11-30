@@ -729,6 +729,10 @@ class Bot:
             return
         part = raw / held
         cost_part = p["cost_sol"] * part
+        if self.cfg["mode"] == "paper" and cost_part and got > cost_part * 5:
+            # a drained pool can return a nonsense quote; never book a fake jackpot in the demo
+            log.warning("%s: ignoring broken sell quote (%.4f SOL for %.4f SOL cost)", p["symbol"], got, cost_part)
+            got = 0.0 if "liquidity" in reason else cost_part
         pnl = got - cost_part
         if self.cfg["mode"] == "paper":
             self.state["paper_sol"] += got - self.cfg.get("paper_tx_fee_sol", 0.00015)
@@ -860,6 +864,8 @@ class Bot:
             except Exception as e:
                 log.warning("%s: price check failed (%s)", p["symbol"], e)
                 continue
+            if c["mode"] == "paper" and val > p["cost_sol"] * 5:
+                val = p.get("last_value_sol", p["cost_sol"])     # broken quote from a drained pool: keep the last real value
             p["last_value_sol"] = val
             p["peak_value_sol"] = max(p["peak_value_sol"], val)
             s = c["strategies"].get(p["strategy"]) or c["strategies"]["momentum"]
