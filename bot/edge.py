@@ -40,10 +40,13 @@ def _barrier(rows, i, stop, tp, horizon_min):
     Gaps count: if the price jumps past the stop, the loss is the real jump, not the stop level."""
     t, r = rows[i]
     p0 = float(r["price"])
+    liq0 = float(r.get("liq") or 0)
     last = 0.0
     for t2, r2 in rows[i + 1:]:
         if t2 - t > horizon_min * 60:
             break
+        if liq0 and float(r2.get("liq") or 0) < liq0 * 0.2:
+            return -100.0                # pool drained (rug): the price data stops meaning anything, the stake is gone
         ch = (float(r2["price"]) / p0 - 1) * 100
         last = ch
         if ch >= tp:

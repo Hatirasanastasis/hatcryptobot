@@ -937,7 +937,9 @@ class Bot:
         if not c.get("edge_allow_probation", False):
             # strategies the proof check can't measure (model, hype, smart money) spend money only with a
             # proven live record: 10+ trades averaging over +1%
-            for n in [n for n in allowed if n not in EDGE.RULES]:
+            # new-coin buying is judged on its real trades too: recorded data misses most rugs (the scanner stops
+            # tracking a coin as its pool is drained), so a strategy that rugs often can look great on paper
+            for n in [n for n in allowed if n not in EDGE.RULES or n in c.get("live_record_gate", ["runner_new"])]:
                 rs = [r["ret_pct"] for r in self.state.get("results", []) if r.get("strategy") == n][-20:]
                 if len(rs) < 10 or sum(rs) / len(rs) <= 1.0:
                     allowed.discard(n)

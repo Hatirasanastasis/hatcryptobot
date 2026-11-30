@@ -1,5 +1,5 @@
 {
- "version": "1.14.5",
+ "version": "1.14.6",
  "files": {
   "bot/.env.example": "d627ccce2b4b67934a4fcca8b9ae03b0f8ee45a0de7f75e85eab22b1e72dcd95",
   "bot/GO_LIVE.md": "de661ca7a79ee277860dfe5495a11d697fd4b864cd720c0f4e7e77b466b82001",
@@ -7,13 +7,13 @@
   "bot/ai_brain.py": "84144812611babd620bef26db482e6c31c131b586bfa7d72ba49552f2e8de21a",
   "bot/config.json": "d9c584737cd77561dba8c729a542a4af03d084b5e5519afe22be7fe239adbdb0",
   "bot/copytrade.py": "420f739297d754704db567534bddcb417527f564d41640115bdacc2e56b7788f",
-  "bot/edge.py": "48c4d0a908f71654ae29410feb32eb81e23f12b95d05cf48a00a9fc1889f3ff1",
+  "bot/edge.py": "c38ad3b11fafccbc86b24738ec04bf9e8f3eeb6f6637420002e9573c113e7e20",
   "bot/events.json": "30734ec23d19a5e70c69229f859eb267336508b0bb82d4e8779aa8118e64103a",
   "bot/evmcopy.py": "05bbf08613c67bb368bb17f59a2c100b3bd6086032de50fdce2b41a3f67cbc6a",
   "bot/lessons.py": "8ac5564fc22f9a2df5c68c3c64780a591309e253fe57df85b937e265722a48f6",
   "bot/market/config.json": "5665bc49e9ee7a2c69a0cef8b4b5e71a0803171a16d96f701815592f1d6695e8",
   "bot/market/marketbot.py": "4369fbbac35254766b8069ea7502887a346c7de1d7527187cfef6f0b654ea8bc",
-  "bot/memebot.py": "559a17f41fedac22c78fd63ec80c7fa6333a35ff6881ff5034e8552f62c371d0",
+  "bot/memebot.py": "0a84aca56ad163f3299d04bc0642881b73c75b76e906bf8599770403db4f8de5",
   "bot/model.py": "7aca888eaf073aad18a403c74997e4769a36eefc07f778b8e6881080cc00816e",
   "bot/narrative.py": "062080c01dbfdc848c8c2756d336093758eef5f4029835ca68ae69f8816c1c2e",
   "bot/patches.json": "622edb2e86557a82cf8b1527d59c398896fcbbf006890e58a41d2759b5df5573",
@@ -26,6 +26,6 @@
   "bot/stream.py": "86d4ab6de0f2fef5ec9f5732fbcf98f3b77d0e934dc89eae8342b2e3f8d98757",
   "bot/wallets.json": "dd079e8f94ee041def1561098d89936200b8a631e7bcbe1d0bd943a3fad38e3d",
   "ui.html": "7f09e5ca5e0c05cff9f32d49a63ecab1dc07eaf2b6367793e169b6bed786d973",
-  "app/hatcryptobot.py": "af203b19b7ef0a404a715834779433c03b908cfe2da6db5f231d744f4ddc24ff"
+  "app/hatcryptobot.py": "2cee19e57bf4ed0c125a7d91d5582084d9ed8296f3314c2fddade5e94a4d645c"
  }
 }
