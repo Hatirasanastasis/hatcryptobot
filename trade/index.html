@@ -76,7 +76,8 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 dialog h3{margin:0 0 10px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);padding:9px 14px;border-radius:8px;display:none;z-index:50;max-width:92vw}
 @media (max-width:1000px){.pulse{grid-template-columns:1fr;height:auto}.colb{max-height:60vh}.coin{grid-template-columns:1fr}#chart{height:400px}.side{max-height:none}}
-@media (max-width:600px){header{padding:8px 16px}.search{order:9;flex-basis:100%;max-width:none}.card,.filters,.feed .ev{padding-left:16px;padding-right:16px}.feed .ev{grid-template-columns:44px 1fr auto}.feed .ev .tm{display:none}.wrap{padding:16px}}
+#fBtn{display:none}
+@media (max-width:600px){header{padding:8px 16px;gap:6px}.logo{font-size:15px}nav{order:8;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}nav button{padding:6px 9px;flex:none}.search{order:9;flex-basis:100%;max-width:none}.pre button{padding:5px 7px}.ico{padding:5px 7px}.qb input{width:42px}#solBal{display:none}#fBtn{display:inline-block}#filters{display:none!important}body.showf #filters{display:flex!important}.pulse{height:auto}.card,.filters,.feed .ev{padding-left:16px;padding-right:16px}.feed .ev{grid-template-columns:44px 1fr auto}.feed .ev .tm{display:none}.wrap{padding:16px}}
 </style>
 </head>
 <body>
@@ -89,6 +90,7 @@ dialog h3{margin:0 0 10px}
   <button class="ico" id="preEdit" title="Edit presets">⚙</button>
   <div class="qb" title="Amount every ⚡ quick-buy spends">⚡<input id="qamt" type="number" min="0" step="0.01" value="0.1"><span class="mute">SOL</span></div>
   <button class="ico" id="snd" title="Sound alerts">🔕</button>
+  <button class="ico" id="fBtn" title="Filters">Filters</button>
   <span id="solBal" class="mono mute"></span>
   <button class="btn gold" id="connect">Connect wallet</button>
 </header>
@@ -479,6 +481,7 @@ document.addEventListener("keydown",e=>{if(e.target.matches("input,select,textar
   else if(e.key==="Escape"&&view==="coin")show(prev)
   else if(view==="coin"&&cur){if(e.key==="b")quickBuy(cur.baseToken.address);if(e.key==="s")sell(cur.baseToken.address,100);if(e.key==="w")toggleWatch(cur.baseToken.address)}});
 
+$("fBtn").onclick=()=>document.body.classList.toggle("showf");
 setSound(sound);applyPreset(preIdx,true);renderFeed();renderTracked();renderHist();
 loadPulse();setInterval(loadPulse,15000);setInterval(()=>{if(wallet)refreshPort()},45000);setInterval(pollWallets,60000);setTimeout(pollWallets,4000);
 setInterval(()=>{if(view==="alpha"||view==="track")renderFeed()},30000);
