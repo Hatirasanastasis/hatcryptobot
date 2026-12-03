@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HatCryptoBot Terminal</title>
-<meta name="description" content="Trade Solana meme coins from your own wallet: live pulse board, one-click buys, auto take-profit and stop-loss, safety checks.">
+<meta name="description" content="Trade Solana meme coins from your own wallet: live pulse board, alpha feed, wallet tracker, limit orders, auto take-profit and stop-loss, safety checks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
@@ -12,72 +12,83 @@
 :root{--bg:#09090b;--panel:#111114;--panel2:#17171c;--line:#24242b;--ink:#ececf1;--mute:#8a8a96;--accent:#c9a15a;--up:#3ecf8e;--down:#f0616d;--warn:#e8b44c}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 Manrope,system-ui,sans-serif}
 a{color:var(--accent);text-decoration:none}button,input,select{font:inherit;color:inherit}
-.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mute{color:var(--mute)}.up{color:var(--up)}.down{color:var(--down)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mute{color:var(--mute)}.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
 header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(9,9,11,.96);z-index:20;flex-wrap:wrap}
 .logo{font-weight:800;font-size:16px;letter-spacing:.01em;white-space:nowrap}.logo b{color:var(--accent)}
-nav{display:flex;gap:2px}nav button{background:none;border:0;padding:7px 11px;border-radius:6px;color:var(--mute);cursor:pointer;font-weight:600}
-nav button.on,nav button:hover{background:var(--panel2);color:var(--ink)}
-.search{flex:1;min-width:180px;max-width:420px}.search input,.inp{width:100%;background:var(--panel);border:1px solid var(--line);padding:7px 10px;border-radius:6px;outline:none}
+nav{display:flex;gap:2px;flex-wrap:wrap}nav button{background:none;border:0;padding:7px 10px;border-radius:6px;color:var(--mute);cursor:pointer;font-weight:600;position:relative}
+nav button.on,nav button:hover{background:var(--panel2);color:var(--ink)}nav .dot{position:absolute;top:4px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--accent);display:none}
+.search{flex:1;min-width:160px;max-width:380px}.search input,.inp{width:100%;background:var(--panel);border:1px solid var(--line);padding:7px 10px;border-radius:6px;outline:none}
 .inp:focus,.search input:focus{border-color:var(--accent)}
 .qb{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
-.qb input{width:58px;background:none;border:0;outline:none;text-align:right}
+.qb input{width:54px;background:none;border:0;outline:none;text-align:right}
+.pre{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}.pre button{background:none;border:0;padding:6px 9px;cursor:pointer;color:var(--mute);font-weight:700}.pre button.on{background:var(--panel2);color:var(--accent)}
+.ico{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;cursor:pointer}
 .btn{background:var(--panel2);border:1px solid var(--line);padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;font-weight:600}
 .btn:hover{border-color:#3a3a44}.btn.gold{background:var(--accent);color:#120f0a;border-color:var(--accent)}
 .btn.buy{background:rgba(62,207,142,.12);border-color:rgba(62,207,142,.35);color:var(--up)}.btn.sell{background:rgba(240,97,109,.12);border-color:rgba(240,97,109,.35);color:var(--down)}
 .btn.sm{padding:3px 8px;font-size:12px}.grow{flex:1}
 .view{display:none}.view.on{display:block}
-/* pulse board */
-.pulse{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);height:calc(100vh - 51px)}
+.pulse{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);height:calc(100vh - 92px)}
 .col{background:var(--bg);display:flex;flex-direction:column;min-width:0}
 .colh{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:700}
-.colh .n{color:var(--mute);font-weight:500}.colb{overflow:auto;flex:1}
+.colh .n{color:var(--mute);font-weight:500}.colh .pz{margin-left:auto;font-size:11px;color:var(--warn);font-weight:600;display:none}.col.hold .pz{display:inline}.colb{overflow:auto;flex:1}
 .card{display:grid;grid-template-columns:44px 1fr auto;gap:10px;padding:9px 12px;border-bottom:1px solid #18181d;cursor:pointer;position:relative}
 .card:hover{background:var(--panel)}.card img,.ph{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--panel2)}
 .t1{display:flex;gap:6px;align-items:baseline;min-width:0}.t1 b{font-size:13.5px}.t1 .nm{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t1 .so a{font-size:11px;color:var(--mute);margin-left:3px}.t1 .so a:hover{color:var(--accent)}
 .t2{display:flex;gap:10px;color:var(--mute);font-size:11.5px;margin-top:3px;flex-wrap:wrap}.t2 span b{color:var(--ink);font-weight:600}
 .right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.mc{font-weight:700}
-.zap{background:rgba(201,161,90,.14);border:1px solid rgba(201,161,90,.45);color:var(--accent);border-radius:6px;padding:3px 9px;font-weight:700;cursor:pointer;font-size:12px}
-.zap:hover{background:var(--accent);color:#120f0a}
-.tags{margin-top:4px}.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;margin:0 4px 0 0;background:var(--panel2);color:var(--mute)}
+.zap{background:rgba(201,161,90,.14);border:1px solid rgba(201,161,90,.45);color:var(--accent);border-radius:6px;padding:3px 9px;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap}
+.zap:hover{background:var(--accent);color:#120f0a}.zap.s{background:rgba(240,97,109,.12);border-color:rgba(240,97,109,.4);color:var(--down)}
+.tags{margin-top:4px}.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;margin:0 4px 2px 0;background:var(--panel2);color:var(--mute)}
 .tag.bad{background:rgba(240,97,109,.12);color:#ff9aa3}.tag.ok{background:rgba(62,207,142,.12);color:#8be3b8}.tag.hat{background:rgba(201,161,90,.15);color:var(--accent)}
 .bar{height:3px;background:var(--panel2);border-radius:2px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 .star{position:absolute;left:4px;top:4px;font-size:12px;color:#5a5a66;cursor:pointer}.star.on{color:var(--accent)}
 .empty{display:flex;align-items:center;justify-content:center;min-height:200px;color:var(--mute);text-align:center;padding:24px}
-/* coin view */
-.coin{display:grid;grid-template-columns:1fr 340px;gap:1px;background:var(--line);min-height:calc(100vh - 51px)}
+.coin{display:grid;grid-template-columns:1fr 350px;gap:1px;background:var(--line);min-height:calc(100vh - 51px)}
 .coin>div{background:var(--bg);min-width:0}
 .ch{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ch img{width:40px;height:40px;border-radius:8px}.ch h1{margin:0;font-size:19px}
-.stats{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}.st .k{color:var(--mute);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}.st .v{font-weight:700}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;align-items:center}.st .k{color:var(--mute);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}.st .v{font-weight:700}
 #chart{width:100%;height:calc(100vh - 200px);min-height:380px;border:0;display:block}
 .side{padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:calc(100vh - 51px)}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
-.box h3{margin:0 0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel2);border-radius:6px;padding:3px;margin-bottom:10px}
+.box h3{margin:0 0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--panel2);border-radius:6px;padding:3px;margin-bottom:10px}
 .seg button{background:none;border:0;padding:7px;border-radius:5px;cursor:pointer;font-weight:700;color:var(--mute)}
-.seg button.on.b{background:rgba(62,207,142,.16);color:var(--up)}.seg button.on.s{background:rgba(240,97,109,.16);color:var(--down)}
+.seg button.on.b{background:rgba(62,207,142,.16);color:var(--up)}.seg button.on.s{background:rgba(240,97,109,.16);color:var(--down)}.seg button.on.l{background:rgba(201,161,90,.16);color:var(--accent)}
+.seg2{grid-template-columns:1fr 1fr}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 .btn{padding:7px 4px}
-.row{display:flex;gap:6px;align-items:center;margin-top:8px}.row label{color:var(--mute);font-size:12px;white-space:nowrap}
-.kv{display:flex;justify-content:space-between;padding:3px 0}.kv span:first-child{color:var(--mute)}
+.row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.row label{color:var(--mute);font-size:12px;white-space:nowrap}
+.kv{display:flex;justify-content:space-between;padding:3px 0;gap:8px}.kv span:first-child{color:var(--mute)}
 .big{width:100%;padding:10px;margin-top:10px;font-size:14px}
 .note{color:var(--mute);font-size:11.5px;line-height:1.5}
-/* tables */
 .tbl{width:100%;border-collapse:collapse}.tbl th{text-align:left;color:var(--mute);font-weight:600;font-size:11px;padding:8px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.05em}
-.tbl td{padding:8px 10px;border-bottom:1px solid #18181d}.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.tbl td{padding:8px 10px;border-bottom:1px solid #18181d;vertical-align:middle}.wrap{max-width:1200px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.tscroll{overflow-x:auto}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
 .filters label{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:12px}.filters input[type=number]{width:74px}
+.feed .ev{display:grid;grid-template-columns:70px 44px 1fr auto;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid #18181d;cursor:pointer}
+.feed .ev:hover{background:var(--panel)}.feed .ev img,.feed .ev .ph{width:36px;height:36px}
+.kind{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em}
+.k-pick{background:rgba(201,161,90,.15);color:var(--accent)}.k-spike{background:rgba(62,207,142,.12);color:var(--up)}.k-mig{background:rgba(120,140,255,.14);color:#a8b4ff}.k-wbuy{background:rgba(62,207,142,.12);color:var(--up)}.k-wsell{background:rgba(240,97,109,.12);color:var(--down)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:16px;max-width:460px;width:92vw}dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 10px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);padding:9px 14px;border-radius:8px;display:none;z-index:50;max-width:92vw}
 @media (max-width:1000px){.pulse{grid-template-columns:1fr;height:auto}.colb{max-height:60vh}.coin{grid-template-columns:1fr}#chart{height:400px}.side{max-height:none}}
-@media (max-width:600px){header{padding:8px 16px}.search{order:9;flex-basis:100%;max-width:none}.card,.filters{padding-left:16px;padding-right:16px}}
+@media (max-width:600px){header{padding:8px 16px}.search{order:9;flex-basis:100%;max-width:none}.card,.filters,.feed .ev{padding-left:16px;padding-right:16px}.feed .ev{grid-template-columns:44px 1fr auto}.feed .ev .tm{display:none}.wrap{padding:16px}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">HatCrypto<b>Bot</b></div>
-  <nav><button data-v="pulse" class="on">Pulse</button><button data-v="trend">Trending</button><button data-v="watch">Watchlist</button><button data-v="port">Portfolio</button></nav>
+  <nav><button data-v="pulse" class="on">Pulse</button><button data-v="alpha">Alpha<span class="dot" id="alphaDot"></span></button><button data-v="trend">Trending</button><button data-v="track">Tracker</button><button data-v="watch">Watchlist</button><button data-v="port">Portfolio</button></nav>
   <div class="search"><input id="q" placeholder="Search name or paste token address  ( / )" autocomplete="off"></div>
   <div class="grow"></div>
+  <div class="pre" id="pre" title="Trade presets: amount, slippage, speed"><button data-p="0">P1</button><button data-p="1">P2</button><button data-p="2">P3</button></div>
+  <button class="ico" id="preEdit" title="Edit presets">⚙</button>
   <div class="qb" title="Amount every ⚡ quick-buy spends">⚡<input id="qamt" type="number" min="0" step="0.01" value="0.1"><span class="mute">SOL</span></div>
+  <button class="ico" id="snd" title="Sound alerts">🔕</button>
   <span id="solBal" class="mono mute"></span>
   <button class="btn gold" id="connect">Connect wallet</button>
 </header>
@@ -86,175 +97,295 @@ nav button.on,nav button:hover{background:var(--panel2);color:var(--ink)}
   <label><input type="checkbox" id="fSafe"> Hide red flags</label>
   <label>Min liquidity $<input class="inp" type="number" id="fLiq" value="0" step="1000"></label>
   <label>Min 1h volume $<input class="inp" type="number" id="fVol" value="0" step="1000"></label>
+  <label>Min MC $<input class="inp" type="number" id="fMc" value="0" step="1000"></label>
+  <label>Max MC $<input class="inp" type="number" id="fMcMax" value="0" step="1000"></label>
   <label>Min buys/sells<input class="inp" type="number" id="fRatio" value="0" step="0.1"></label>
+  <label><input type="checkbox" id="fSoc"> Has socials</label>
   <label><input type="checkbox" id="fHat"> HatCryptoBot picks only</label>
   <span class="grow"></span><span class="mute" id="upd"></span>
 </div>
 
 <section class="view on" id="v-pulse"><div class="pulse">
-  <div class="col"><div class="colh">New pairs <span class="n" id="n0"></span></div><div class="colb" id="c0"><div class="empty">Loading…</div></div></div>
-  <div class="col"><div class="colh">Final stretch <span class="n" id="n1"></span></div><div class="colb" id="c1"><div class="empty">Loading…</div></div></div>
-  <div class="col"><div class="colh">Migrated <span class="n" id="n2"></span></div><div class="colb" id="c2"><div class="empty">Loading…</div></div></div>
+  <div class="col" data-c="0"><div class="colh">New pairs <span class="n" id="n0"></span><span class="pz">paused</span></div><div class="colb" id="c0"><div class="empty">Loading…</div></div></div>
+  <div class="col" data-c="1"><div class="colh">Final stretch <span class="n" id="n1"></span><span class="pz">paused</span></div><div class="colb" id="c1"><div class="empty">Loading…</div></div></div>
+  <div class="col" data-c="2"><div class="colh">Migrated <span class="n" id="n2"></span><span class="pz">paused</span></div><div class="colb" id="c2"><div class="empty">Loading…</div></div></div>
 </div></section>
+<section class="view" id="v-alpha"><div class="filters" style="border-top:0"><b>Alpha feed</b><span class="mute">New bot picks · volume spikes · migrations · tracked wallet buys and sells, as they happen.</span><span class="grow"></span>
+  <label><input type="checkbox" id="aPick" checked> Picks</label><label><input type="checkbox" id="aSpike" checked> Spikes</label><label><input type="checkbox" id="aMig" checked> Migrations</label><label><input type="checkbox" id="aW" checked> Wallets</label><button class="btn sm" id="aClear">Clear</button></div>
+  <div class="feed" id="feed"></div></section>
 <section class="view" id="v-trend"><div class="colb" id="cT"></div></section>
 <section class="view" id="v-search"><div class="colb" id="cS"></div></section>
 <section class="view" id="v-watch"><div class="colb" id="cW"></div></section>
-<section class="view" id="v-port"><div class="wrap"><div class="box"><h3>Portfolio</h3><div id="portT" class="mute">Connect a wallet to see your coins.</div></div>
-  <div class="box" style="margin-top:10px"><h3>Auto take-profit / stop-loss orders</h3><div id="ordT" class="mute">None yet. Set them from a coin's trade panel.</div></div>
-  <p class="note">Auto orders run while this page is open: when a price hits your level, the sell is prepared and your wallet asks you to confirm it.</p></div></section>
+<section class="view" id="v-track"><div class="wrap">
+  <div class="box"><h3>Wallet tracker</h3><div class="row" style="margin-top:0"><input class="inp mono" id="twAddr" placeholder="Wallet address" style="flex:2;min-width:200px"><input class="inp" id="twName" placeholder="Name (e.g. whale 1)" style="flex:1;min-width:120px"><button class="btn gold" id="twAdd">Track</button></div>
+    <div class="tscroll" id="twList" style="margin-top:10px"></div>
+    <p class="note">Checks every tracked wallet each minute while this page is open. When one buys a new coin or sells out, it lands in the feed below and in Alpha, with a one-click copy buy.</p></div>
+  <div class="box"><h3>Wallet activity</h3><div class="feed" id="twFeed"></div></div></div></section>
+<section class="view" id="v-port"><div class="wrap">
+  <div class="box"><h3>Positions <span id="portSum"></span></h3><div class="tscroll" id="portT"><span class="mute">Connect a wallet to see your coins.</span></div></div>
+  <div class="box"><h3>Limit orders (on-chain, work with the page closed)</h3><div class="tscroll" id="limT"><span class="mute">Connect a wallet to see your limit orders.</span></div></div>
+  <div class="box"><h3>Auto take-profit / stop-loss (page open)</h3><div class="tscroll" id="ordT">None yet.</div></div>
+  <div class="box"><h3>Trade history</h3><div class="tscroll" id="histT"></div></div>
+  <p class="note">Auto TP/SL runs while this page is open: when a price hits your level, the sell is prepared and your wallet asks you to confirm. Limit orders sit on-chain with Jupiter and fill even when you're away.</p></div></section>
 
 <section class="view" id="v-coin"><div class="coin">
   <div><div class="ch" id="coinHead"></div><iframe id="chart" title="chart"></iframe></div>
   <div class="side">
     <div class="box">
-      <div class="seg"><button class="b on" id="segB">Buy</button><button class="s" id="segS">Sell</button></div>
-      <div id="buyPane"><div class="g4"><button class="btn" data-b="0.05">0.05</button><button class="btn" data-b="0.1">0.1</button><button class="btn" data-b="0.25">0.25</button><button class="btn" data-b="0.5">0.5</button></div>
+      <div class="seg"><button class="b on" data-seg="buy">Buy</button><button class="s" data-seg="sell">Sell</button><button class="l" data-seg="lim">Limit</button></div>
+      <div id="p-buy"><div class="g4"><button class="btn" data-b="0.05">0.05</button><button class="btn" data-b="0.1">0.1</button><button class="btn" data-b="0.25">0.25</button><button class="btn" data-b="0.5">0.5</button></div>
         <div class="row"><input class="inp mono" id="buyAmt" type="number" min="0" step="0.01" placeholder="Amount in SOL"></div>
-        <div class="row"><label><input type="checkbox" id="autoOn" checked> Auto sell</label><label>TP +%</label><input class="inp" id="tp" type="number" value="30" style="width:64px"><label>SL −%</label><input class="inp" id="sl" type="number" value="15" style="width:64px"></div>
+        <div class="row"><label><input type="checkbox" id="autoOn" checked> Auto sell</label><label>TP +%</label><input class="inp" id="tp" type="number" value="30" style="width:60px"><label>SL −%</label><input class="inp" id="sl" type="number" value="15" style="width:60px"></div>
+        <div class="row"><label><input type="checkbox" id="tpChain"> Also place the TP on-chain (fills with the page closed)</label></div>
         <button class="btn buy big" id="buyGo">Buy</button></div>
-      <div id="sellPane" hidden><div class="g4"><button class="btn" data-s="25">25%</button><button class="btn" data-s="50">50%</button><button class="btn" data-s="75">75%</button><button class="btn" data-s="100">100%</button></div>
+      <div id="p-sell" hidden><div class="g4"><button class="btn" data-s="25">25%</button><button class="btn" data-s="50">50%</button><button class="btn" data-s="75">75%</button><button class="btn" data-s="100">100%</button></div>
         <div class="row"><input class="inp mono" id="sellPct" type="number" min="1" max="100" placeholder="% of your coins"></div>
-        <button class="btn sell big" id="sellGo">Sell</button></div>
-      <div class="row"><label>Slippage %</label><input class="inp" id="slip" type="number" min="0.1" step="0.5" value="10" style="width:70px"><label>Priority</label>
+        <button class="btn sell big" id="sellGo">Sell</button>
+        <button class="btn sm" id="initGo" style="margin-top:8px;width:100%" title="Sell enough to get back what you paid; keep the rest free">Take out my initial</button></div>
+      <div id="p-lim" hidden>
+        <div class="seg seg2"><button class="b on" data-ls="buy">Buy limit</button><button class="s" data-ls="sell">Sell limit</button></div>
+        <div class="row" style="margin-top:0"><label>Trigger at</label><select class="inp" id="limBy" style="width:auto"><option value="mc">Market cap $</option><option value="price">Price $</option><option value="pct">% from now</option></select><input class="inp mono" id="limVal" type="number" placeholder="e.g. 50000" style="flex:1;min-width:90px"></div>
+        <div class="row"><label id="limAmtL">Spend SOL</label><input class="inp mono" id="limAmt" type="number" placeholder="0.1" style="flex:1"></div>
+        <div class="row"><label>Expires</label><select class="inp" id="limExp" style="width:auto"><option value="0">Never</option><option value="3600">1 hour</option><option value="86400" selected>1 day</option><option value="604800">7 days</option></select></div>
+        <div class="note" id="limInfo" style="margin-top:6px"></div>
+        <button class="btn gold big" id="limGo">Place limit order</button></div>
+      <div class="row"><label>Slippage %</label><input class="inp" id="slip" type="number" min="0.1" step="0.5" value="10" style="width:64px"><label>Speed</label>
         <select class="inp" id="prio" style="width:auto"><option value="medium">Normal</option><option value="high" selected>Fast</option><option value="veryHigh">Turbo</option></select></div>
       <div class="note" id="quote" style="margin-top:8px"></div>
       <div class="kv" style="margin-top:6px"><span>You hold</span><span class="mono" id="holdV">0</span></div>
       <div class="kv"><span>Your P&amp;L</span><span class="mono" id="pnlV">—</span></div>
+      <button class="btn sm" id="pnlCard" style="margin-top:6px;width:100%">Share P&amp;L card</button>
     </div>
     <div class="box"><h3>HatCryptoBot read</h3><div id="hatV" class="mute">—</div></div>
-    <div class="box"><h3>Safety</h3><div id="safety" class="mute">—</div></div>
-    <div class="box"><h3>Price alert</h3><div class="row" style="margin-top:0"><label>Alert at ±%</label><input class="inp" id="alertPct" type="number" value="20" style="width:70px"><button class="btn sm" id="alertSet">Set</button></div><div class="note" id="alertV"></div></div>
+    <div class="box"><h3>Token info</h3><div id="info" class="mute">—</div></div>
+    <div class="box"><h3>Top holders <a href="#" id="holdToggle">show</a></h3><div id="holders" class="note">—</div></div>
+    <div class="box"><h3>Alerts</h3><div class="row" style="margin-top:0"><label>Price moves ±%</label><input class="inp" id="alertPct" type="number" value="20" style="width:64px"><button class="btn sm" id="alertSet">Set</button></div>
+      <div class="row"><label>Market cap hits $</label><input class="inp" id="alertMc" type="number" placeholder="100000" style="width:100px"><button class="btn sm" id="alertMcSet">Set</button></div>
+      <div class="row"><button class="btn sm" id="migAlert">Tell me when it migrates</button></div><div class="note" id="alertV"></div></div>
     <div class="box"><h3>Links</h3><div id="links" class="note"></div></div>
-    <p class="note">Non-custodial: every trade is built by Jupiter and signed in your own wallet. This site never sees your keys or holds your money. Meme coins can go to zero in seconds. Not financial advice. Shortcuts: <b>B</b> buy · <b>S</b> sell all · <b>W</b> watch · <b>Esc</b> back.</p>
+    <p class="note">Non-custodial: every trade is built by Jupiter and signed in your own wallet. This site never sees your keys or holds your money. Meme coins can go to zero in seconds. Not financial advice.<br>Shortcuts: <b>B</b> buy · <b>S</b> sell all · <b>W</b> watch · <b>1 2 3</b> presets · <b>/</b> search · <b>Esc</b> back.</p>
   </div></div></section>
+
+<dialog id="preDlg"><h3>Trade presets</h3><div id="preRows"></div><div class="row"><span class="grow"></span><button class="btn" id="preCancel">Cancel</button><button class="btn gold" id="preSave">Save</button></div></dialog>
 <div id="toast"></div>
 
 <script>
 const SOL="So11111111111111111111111111111111111111112",DS="https://api.dexscreener.com",JUP="https://lite-api.jup.ag";
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n==null||isNaN(n)?"—":n>=1e9?"$"+(n/1e9).toFixed(2)+"B":n>=1e6?"$"+(n/1e6).toFixed(2)+"M":n>=1e3?"$"+(n/1e3).toFixed(1)+"K":"$"+Number(n).toFixed(0);
-const pct=n=>n==null?"—":(n>=0?"+":"")+Number(n).toFixed(1)+"%";
-const ago=ms=>{if(!ms)return"—";const s=(Date.now()-ms)/1e3;return s<60?Math.round(s)+"s":s<3600?Math.round(s/60)+"m":s<86400?(s/3600).toFixed(1)+"h":Math.round(s/86400)+"d"};
+const pct=n=>n==null||isNaN(n)?"—":(n>=0?"+":"")+Number(n).toFixed(1)+"%";
+const px=n=>n?"$"+Number(n).toPrecision(4):"—";
+const ago=ms=>{if(!ms)return"—";const s=(Date.now()-ms)/1e3;return s<60?Math.max(0,Math.round(s))+"s":s<3600?Math.round(s/60)+"m":s<86400?(s/3600).toFixed(1)+"h":Math.round(s/86400)+"d"};
+const short=a=>a?a.slice(0,4)+"…"+a.slice(-4):"";
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("hcb_"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("hcb_"+k,JSON.stringify(v))}catch(e){}}};
 function toast(t,ms=4200){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms)}
-async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,140));return r.json()}
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,160));return r.json()}
+const b64tx=s=>solanaWeb3.VersionedTransaction.deserialize(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
 
-let view="pulse",prev="pulse",ALL={},cur=null,wallet=null,provider=null,holdings={},solBal=0;
-let watch=store.get("watch",[]),costs=store.get("costs",{}),orders=store.get("orders",{}),alerts=store.get("alerts",{});
-["qamt","slip","tp","sl","fLiq","fVol","fRatio"].forEach(id=>{const v=store.get("in_"+id,null);if(v!=null)$(id).value=v;$(id).addEventListener("change",()=>{store.set("in_"+id,$(id).value);renderAll()})});
-["fSafe","fHat","autoOn"].forEach(id=>{const v=store.get("in_"+id,null);if(v!=null)$(id).checked=v;$(id).addEventListener("change",()=>{store.set("in_"+id,$(id).checked);renderAll()})});
+let view="pulse",prev="pulse",ALL={},cur=null,wallet=null,provider=null,holdings={},solBal=0,solUsd=0,hoverCol=-1;
+let watch=store.get("watch",[]),costs=store.get("costs",{}),orders=store.get("orders",{}),alerts=store.get("alerts",{}),hist=store.get("hist",[]);
+let presets=store.get("presets",[{amt:0.1,slip:10,prio:"high"},{amt:0.25,slip:15,prio:"veryHigh"},{amt:0.5,slip:20,prio:"veryHigh"}]),preIdx=store.get("preIdx",0);
+let feed=store.get("feed",[]),tracked=store.get("tracked",[]),sound=store.get("sound",false);
+["qamt","slip","tp","sl","fLiq","fVol","fMc","fMcMax","fRatio"].forEach(id=>{const v=store.get("in_"+id,null);if(v!=null)$(id).value=v;$(id).addEventListener("change",()=>{store.set("in_"+id,$(id).value);renderAll()})});
+["fSafe","fHat","fSoc","autoOn","tpChain","aPick","aSpike","aMig","aW"].forEach(id=>{const v=store.get("in_"+id,null);if(v!=null)$(id).checked=v;$(id).addEventListener("change",()=>{store.set("in_"+id,$(id).checked);renderAll();renderFeed()})});
+
+// ---------- presets & sound ----------
+const SPEED={medium:"Normal",high:"Fast",veryHigh:"Turbo"};
+function applyPreset(i,quiet){preIdx=i;store.set("preIdx",i);const p=presets[i];$("qamt").value=p.amt;$("slip").value=p.slip;$("prio").value=p.prio;
+  ["qamt","slip"].forEach(id=>store.set("in_"+id,$(id).value));document.querySelectorAll("#pre button").forEach(b=>b.classList.toggle("on",+b.dataset.p===i));renderAll();if(!quiet)toast(`Preset P${i+1}: ${p.amt} SOL · ${p.slip}% slippage · ${SPEED[p.prio]}`)}
+document.querySelectorAll("#pre button").forEach(b=>b.onclick=()=>applyPreset(+b.dataset.p));
+$("preEdit").onclick=()=>{$("preRows").innerHTML=presets.map((p,i)=>`<div class="row"><b style="width:26px">P${i+1}</b><input class="inp mono" data-pa="${i}" type="number" step="0.01" value="${p.amt}" style="width:80px"><label>SOL</label>
+  <input class="inp mono" data-ps="${i}" type="number" step="0.5" value="${p.slip}" style="width:64px"><label>% slip</label><select class="inp" data-pp="${i}" style="width:auto">${Object.keys(SPEED).map(v=>`<option value="${v}"${v===p.prio?" selected":""}>${SPEED[v]}</option>`).join("")}</select></div>`).join("");$("preDlg").showModal()};
+$("preCancel").onclick=()=>$("preDlg").close();
+$("preSave").onclick=()=>{presets=presets.map((p,i)=>({amt:Number(document.querySelector(`[data-pa="${i}"]`).value)||p.amt,slip:Number(document.querySelector(`[data-ps="${i}"]`).value)||p.slip,prio:document.querySelector(`[data-pp="${i}"]`).value}));store.set("presets",presets);$("preDlg").close();applyPreset(preIdx)};
+let AC=null;function beep(fq=880){if(!sound)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=fq;g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.25);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.26)}catch(e){}}
+function setSound(v){sound=v;store.set("sound",v);$("snd").textContent=v?"🔔":"🔕"}
+$("snd").onclick=()=>{setSound(!sound);if(sound){beep();if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}toast(sound?"Sound alerts on":"Sound alerts off")};
 
 // ---------- data ----------
-function bestPairs(ps){const by={};for(const p of ps||[]){if(p.chainId!=="solana")continue;const m=p.baseToken.address;if(!by[m]||(p.liquidity?.usd||0)>(by[m].liquidity?.usd||0))by[m]=p}return Object.values(by)}
-async function pairsFor(mints){mints=[...new Set(mints)];let out=[];for(let i=0;i<mints.length;i+=30){try{out=out.concat(await j(`${DS}/tokens/v1/solana/${mints.slice(i,i+30).join(",")}`))}catch(e){}}return bestPairs(out)}
-const BONDING=new Set(["pumpfun","meteoradbc","launchlab","moonshot","boop","bonk"]);
+function bestPairs(ps){const by={};for(const p of ps||[]){if(p.chainId!=="solana")continue;const m=p.baseToken.address;if(m===SOL)continue;if(!by[m]||(p.liquidity?.usd||0)>(by[m].liquidity?.usd||0))by[m]=p}return Object.values(by)}
+async function pairsFor(mints){mints=[...new Set(mints)].filter(Boolean);let out=[];for(let i=0;i<mints.length;i+=30){try{out=out.concat(await j(`${DS}/tokens/v1/solana/${mints.slice(i,i+30).join(",")}`))}catch(e){}}return bestPairs(out)}
+const BONDING=new Set(["pumpfun","meteoradbc","launchlab","moonshot","boop","bonk","believe"]);
 function stage(p){const mc=p.marketCap||p.fdv||0;if(BONDING.has(p.dexId))return mc>=30000?1:0;return 2}
 function f(p){const mc=p.marketCap||p.fdv||0,v=p.volume?.h1||0,liq=p.liquidity?.usd||0,b=p.txns?.h1?.buys||0,s=p.txns?.h1?.sells||0,a=p.pairCreatedAt?(Date.now()-p.pairCreatedAt)/36e5:null;
-  return{mc,v,liq,b,s,ratio:s?b/s:b,a,h1:p.priceChange?.h1,m5:p.priceChange?.m5}}
-function flags(p){const x=f(p),out=[];const bonding=BONDING.has(p.dexId);
+  return{mc,v,liq,b,s,ratio:s?b/s:b,a,h1:p.priceChange?.h1,m5:p.priceChange?.m5,v5:p.volume?.m5||0}}
+function flags(p){const x=f(p),out=[];const bonding=BONDING.has(p.dexId);const ri=RISK[p.baseToken.address];
   if(x.mc&&x.v/x.mc>5)out.push(["fake volume?","bad"]);if(!bonding&&x.liq<15000)out.push(["thin pool","bad"]);if(x.a!=null&&x.a<1&&!bonding)out.push(["<1h old","bad"]);
+  if(ri){if(ri.top10>40)out.push([`top10 ${ri.top10.toFixed(0)}%`,"bad"]);if(ri.ins>15)out.push([`insiders ${ri.ins.toFixed(0)}%`,"bad"]);if(ri.dev>5)out.push([`dev ${ri.dev.toFixed(0)}%`,"bad"]);if(ri.auth)out.push(["mint/freeze on","bad"])}
   if(x.ratio>=1.5&&x.b>=30)out.push(["strong buying","ok"]);if(x.a!=null&&x.a>=24)out.push(["survived a day","ok"]);
   if(hatPick(p))out.push(["HatCryptoBot pick","hat"]);return out}
 // the bot's own tested rules: real buying, no wash volume, healthy pool, a run that is still going
 function hatPick(p){const x=f(p);if(BONDING.has(p.dexId))return false;return x.liq>=20000&&x.mc&&x.v/x.mc<=5&&x.ratio>=1.2&&x.b>=30&&x.h1!=null&&x.h1>=20&&x.h1<=220&&x.m5!=null&&x.m5>=2&&x.m5<=15&&(x.a==null||x.a>=1)}
-function pass(p){const x=f(p);if($("fSafe").checked&&flags(p).some(t=>t[1]==="bad"))return false;if(x.liq<Number($("fLiq").value||0))return false;
-  if(x.v<Number($("fVol").value||0))return false;if(x.ratio<Number($("fRatio").value||0))return false;if($("fHat").checked&&!hatPick(p))return false;return true}
+const socials=p=>[...(p.info?.socials||[]),...(p.info?.websites||[]).slice(0,1).map(w=>({type:"web",url:w.url}))];
+function pass(p){const x=f(p),n=k=>Number($(k).value||0);if($("fSafe").checked&&flags(p).some(t=>t[1]==="bad"))return false;if(x.liq<n("fLiq"))return false;
+  if(x.v<n("fVol"))return false;if(x.mc<n("fMc"))return false;if(n("fMcMax")&&x.mc>n("fMcMax"))return false;if(x.ratio<n("fRatio"))return false;
+  if($("fSoc").checked&&!socials(p).length)return false;if($("fHat").checked&&!hatPick(p))return false;return true}
 async function loadPulse(){
   try{const [a,b,c]=await Promise.all([j(`${DS}/token-profiles/latest/v1`),j(`${DS}/token-boosts/latest/v1`),j(`${DS}/token-boosts/top/v1`)]);
-    const mints=[...a,...b,...c].filter(x=>x.chainId==="solana").map(x=>x.tokenAddress);
+    const mints=[...a,...b,...c].filter(x=>x.chainId==="solana").map(x=>x.tokenAddress).concat(watch,Object.keys(orders),Object.keys(alerts));
     for(const p of await pairsFor(mints))ALL[p.baseToken.address]=p;
-    $("upd").textContent="updated "+new Date().toLocaleTimeString();renderAll();checkOrders()}catch(e){$("upd").textContent="data source busy, retrying…"}}
+    $("upd").textContent="updated "+new Date().toLocaleTimeString();detect();renderAll();checkOrders()}catch(e){$("upd").textContent="data source busy, retrying…"}
+  try{solUsd=Number((await j(`${JUP}/price/v3?ids=${SOL}`))[SOL].usdPrice)||solUsd}catch(e){}}
 async function refreshMints(ms){for(const p of await pairsFor(ms))ALL[p.baseToken.address]=p}
 
+// ---------- alpha signals ----------
+let seenPick=new Set(store.get("seenPick",[])),stageSeen=store.get("stageSeen",{}),spiked={},first=!store.get("seeded",false);
+function pushEv(ev){ev.t=Date.now();feed.unshift(ev);feed=feed.slice(0,150);store.set("feed",feed);if(view!=="alpha")$("alphaDot").style.display="block";
+  beep(ev.k==="wsell"?440:ev.k==="pick"?988:880);if(ev.k==="pick"||ev.k==="wbuy"||ev.k==="mig")notify(`${ev.sym}: ${ev.txt}`,"HatCryptoBot alpha");renderFeed()}
+function detect(){for(const p of Object.values(ALL)){const m=p.baseToken.address,x=f(p),sym=p.baseToken.symbol,img=p.info?.imageUrl;
+    if(hatPick(p)&&!seenPick.has(m)){seenPick.add(m);if(!first)pushEv({k:"pick",m,sym,img,txt:`Matches the bot's entry rules · MC ${fmt(x.mc)} · 1h ${pct(x.h1)}`})}
+    const st=stage(p),was=stageSeen[m];if(was!=null&&was<2&&st===2){pushEv({k:"mig",m,sym,img,txt:`Migrated to ${p.dexId} · MC ${fmt(x.mc)}`});if(alerts[m]?.mig){delete alerts[m].mig;store.set("alerts",alerts)}}stageSeen[m]=st;
+    if(x.v5>=3000&&x.v5>x.v/12*3&&x.m5>=5&&(!spiked[m]||Date.now()-spiked[m]>15*60e3)){spiked[m]=Date.now();if(!first)pushEv({k:"spike",m,sym,img,txt:`Volume spike: ${fmt(x.v5)} in 5m (${pct(x.m5)})`})}}
+  first=false;store.set("seeded",true);store.set("seenPick",[...seenPick].slice(-3000));const ks=Object.keys(stageSeen);if(ks.length>4000)ks.slice(0,ks.length-4000).forEach(k=>delete stageSeen[k]);store.set("stageSeen",stageSeen)}
+const KIND={pick:"Bot pick",spike:"Spike",mig:"Migrated",wbuy:"Wallet buy",wsell:"Wallet sell"};
+function evHtml(e){return `<div class="ev" data-m="${esc(e.m)}"><span class="tm mono mute">${ago(e.t)} ago</span>${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" style="border-radius:8px">`:`<div class="ph" style="border-radius:8px"></div>`}
+  <div style="min-width:0"><span class="kind k-${e.k}">${KIND[e.k]}</span> <b>${esc(e.sym||short(e.m))}</b><div class="note">${esc(e.txt)}</div></div><span class="zap" data-zap="${esc(e.m)}">⚡ ${esc($("qamt").value)}</span></div>`}
+function renderFeed(){const on={pick:$("aPick").checked,spike:$("aSpike").checked,mig:$("aMig").checked,wbuy:$("aW").checked,wsell:$("aW").checked};
+  const l=feed.filter(e=>on[e.k]);$("feed").innerHTML=l.length?l.map(evHtml).join(""):`<div class="empty">Watching the market. Signals show up here as they happen; turn on 🔔 for sound.</div>`;
+  const w=feed.filter(e=>e.k==="wbuy"||e.k==="wsell");$("twFeed").innerHTML=w.length?w.map(evHtml).join(""):`<div class="empty">No moves from tracked wallets yet.</div>`}
+$("aClear").onclick=()=>{feed=[];store.set("feed",feed);renderFeed()};
+
+// ---------- wallet tracker ----------
+let twSnap=store.get("twSnap",{});
+function renderTracked(){$("twList").innerHTML=tracked.length?`<table class="tbl"><tr><th>Name</th><th>Wallet</th><th>SOL</th><th>Coins</th><th></th></tr>`+tracked.map((w,i)=>`<tr><td>${esc(w.name)}</td>
+  <td class="mono"><a href="https://solscan.io/account/${esc(w.addr)}" target="_blank" rel="noopener">${short(w.addr)}</a></td><td class="mono">${w.sol!=null?w.sol.toFixed(2):"—"}</td><td class="mono">${w.n??"—"}</td><td><button class="btn sm" data-untrack="${i}">Remove</button></td></tr>`).join("")+`</table>`:`<span class="mute">No wallets yet. Paste a trader's address above.</span>`;
+  document.querySelectorAll("[data-untrack]").forEach(b=>b.onclick=()=>{const w=tracked.splice(+b.dataset.untrack,1)[0];delete twSnap[w.addr];store.set("tracked",tracked);store.set("twSnap",twSnap);renderTracked()})}
+$("twAdd").onclick=()=>{const a=$("twAddr").value.trim();if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)){toast("That doesn't look like a Solana address");return}if(tracked.some(w=>w.addr===a)){toast("Already tracking it");return}
+  tracked.push({addr:a,name:$("twName").value.trim()||short(a)});store.set("tracked",tracked);$("twAddr").value=$("twName").value="";renderTracked();pollWallets();toast("Tracking wallet")};
+async function walletHold(a){const h=await j(`${JUP}/ultra/v1/holdings/${a}`);const out={};for(const[m,acc]of Object.entries(h.tokens||{})){const ui=acc.reduce((s,x)=>s+Number(x.uiAmount||0),0);if(ui>0)out[m]=ui}return{sol:Number(h.uiAmount||0),t:out}}
+let polling=false;async function pollWallets(){if(polling||!tracked.length)return;polling=true;
+  try{for(const w of tracked){try{const h=await walletHold(w.addr);w.sol=h.sol;w.n=Object.keys(h.t).length;const prevS=twSnap[w.addr];
+      if(prevS){const nu=Object.keys(h.t).filter(m=>!prevS[m]&&m!==SOL),gone=Object.keys(prevS).filter(m=>!h.t[m]&&m!==SOL);if(nu.length||gone.length)await refreshMints([...nu,...gone]);
+        for(const m of nu){const p=ALL[m];pushEv({k:"wbuy",m,sym:p?.baseToken.symbol,img:p?.info?.imageUrl,txt:`${w.name} bought · MC ${fmt(p?f(p).mc:null)}`})}
+        for(const m of gone){const p=ALL[m];pushEv({k:"wsell",m,sym:p?.baseToken.symbol,img:p?.info?.imageUrl,txt:`${w.name} sold out`})}}
+      twSnap[w.addr]=h.t}catch(e){}}store.set("twSnap",twSnap);store.set("tracked",tracked);renderTracked()}finally{polling=false}}
+
+// ---------- token risk (RugCheck) ----------
+const RISK={},RREP={};
+async function riskFor(m){if(RREP[m])return RREP[m];const r=await j(`https://api.rugcheck.xyz/v1/tokens/${m}/report`);RREP[m]=r;
+  const sup=Number(r.token?.supply||0),pools=JSON.stringify(r.markets||[]);const hs=(r.topHolders||[]).filter(h=>!pools.includes(h.address)&&!pools.includes(h.owner));
+  const top10=hs.slice(0,10).reduce((s,h)=>s+(h.pct||0),0),dev=sup?Number(r.creatorBalance||0)/sup*100:0,ins=sup?(r.insiderNetworks||[]).reduce((s,n)=>s+Number(n.currentHolding||0),0)/sup*100:0;
+  RISK[m]={top10,dev,ins,auth:!!(r.mintAuthority||r.freezeAuthority),holders:r.totalHolders,hs,r};return r}
+
 // ---------- render ----------
-function cardHtml(p){const t=p.baseToken,x=f(p),img=p.info?.imageUrl,w=watch.includes(t.address);
+function soIcons(p){return socials(p).map(s=>{const t=(s.type||"").toLowerCase(),l=t==="twitter"||t==="x"?"𝕏":t==="telegram"?"TG":t==="web"?"WEB":t.slice(0,3).toUpperCase();return `<a href="${esc(s.url)}" target="_blank" rel="noopener" data-noopen>${esc(l)}</a>`}).join("")}
+function cardHtml(p){const t=p.baseToken,x=f(p),img=p.info?.imageUrl,w=watch.includes(t.address),held=holdings[t.address];
   const prog=BONDING.has(p.dexId)?Math.min(100,Math.round(x.mc/69000*100)):null;
   return `<div class="card" data-m="${esc(t.address)}"><span class="star${w?" on":""}" data-star="${esc(t.address)}">★</span>
    ${img?`<img src="${esc(img)}" alt="" loading="lazy">`:`<div class="ph"></div>`}
-   <div style="min-width:0"><div class="t1"><b>${esc(t.symbol)}</b><span class="nm">${esc(t.name)}</span><span class="mute">${ago(p.pairCreatedAt)}</span></div>
+   <div style="min-width:0"><div class="t1"><b>${esc(t.symbol)}</b><span class="nm">${esc(t.name)}</span><span class="mute">${ago(p.pairCreatedAt)}</span><span class="so">${soIcons(p)}</span></div>
    <div class="t2 mono"><span>V <b>${fmt(x.v)}</b></span><span>L <b>${BONDING.has(p.dexId)&&!x.liq?"curve":fmt(x.liq)}</b></span><span>TX <b class="up">${x.b}</b>/<b class="down">${x.s}</b></span><span class="${x.m5>=0?"up":"down"}">5m ${pct(x.m5)}</span></div>
    <div class="tags">${flags(p).map(([n,c])=>`<span class="tag ${c}">${esc(n)}</span>`).join("")}</div>
    ${prog!=null?`<div class="bar" title="bonding curve ~${prog}%"><i style="width:${prog}%"></i></div>`:""}</div>
-   <div class="right"><span class="mc mono">${fmt(x.mc)}</span><span class="mono ${x.h1>=0?"up":"down"}">${pct(x.h1)}</span><span class="zap" data-zap="${esc(t.address)}">⚡ ${esc($("qamt").value)}</span></div></div>`}
+   <div class="right"><span class="mc mono">${fmt(x.mc)}</span><span class="mono ${x.h1>=0?"up":"down"}">${pct(x.h1)}</span><span class="zap" data-zap="${esc(t.address)}">⚡ ${esc($("qamt").value)}</span>${held?`<span class="zap s" data-sellall="${esc(t.address)}">Sell all</span>`:""}</div></div>`}
 function fill(el,list,empty){$(el).innerHTML=list.length?list.map(cardHtml).join(""):`<div class="empty">${empty}</div>`}
 function renderAll(){const ps=Object.values(ALL).filter(pass);
   const cols=[[],[],[]];ps.forEach(p=>cols[stage(p)].push(p));
   cols[0].sort((a,b)=>(b.pairCreatedAt||0)-(a.pairCreatedAt||0));cols[1].sort((a,b)=>f(b).mc-f(a).mc);cols[2].sort((a,b)=>(b.pairCreatedAt||0)-(a.pairCreatedAt||0));
-  cols.forEach((c,i)=>{fill("c"+i,c.slice(0,60),"Nothing here right now.");$("n"+i).textContent=c.length});
+  cols.forEach((c,i)=>{$("n"+i).textContent=c.length;if(hoverCol!==i)fill("c"+i,c.slice(0,60),"Nothing here right now.")});
   fill("cT",ps.slice().sort((a,b)=>f(b).v-f(a).v).slice(0,80),"No coins match your filters.");
   fill("cW",watch.map(m=>ALL[m]).filter(Boolean),"Star ★ coins to add them here.");
   if(SEARCH)fill("cS",SEARCH.filter(pass),"No results.");
   if(cur&&ALL[cur.baseToken.address])cur=ALL[cur.baseToken.address];if(view==="coin"&&cur)updCoinNums()}
+// pause a column while the mouse is over it, so cards don't jump under the cursor
+document.querySelectorAll(".col").forEach(c=>{c.onmouseenter=()=>{hoverCol=+c.dataset.c;c.classList.add("hold")};c.onmouseleave=()=>{hoverCol=-1;c.classList.remove("hold");renderAll()}});
 let SEARCH=null;
-document.addEventListener("click",e=>{const z=e.target.closest("[data-zap]");if(z){e.stopPropagation();quickBuy(z.dataset.zap);return}
+document.addEventListener("click",e=>{if(e.target.closest("[data-noopen]"))return;const z=e.target.closest("[data-zap]");if(z){e.stopPropagation();quickBuy(z.dataset.zap);return}
+  const sa=e.target.closest(".card [data-sellall],.ev [data-sellall]");if(sa){e.stopPropagation();sell(sa.dataset.sellall,100);return}
   const s=e.target.closest("[data-star]");if(s){e.stopPropagation();toggleWatch(s.dataset.star);return}
-  const c=e.target.closest(".card");if(c)openCoin(c.dataset.m)});
+  const c=e.target.closest(".card,.ev");if(c)openCoin(c.dataset.m)});
 function toggleWatch(m){watch=watch.includes(m)?watch.filter(x=>x!==m):[m,...watch];store.set("watch",watch);renderAll();toast(watch.includes(m)?"Added to watchlist":"Removed from watchlist")}
 function show(v){prev=view==="coin"?prev:view;view=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("filters").style.display=(v==="coin"||v==="port")?"none":"flex";if(v==="port")refreshPort()}
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("filters").style.display=["coin","port","alpha","track"].includes(v)?"none":"flex";
+  if(v==="port")refreshPort();if(v==="alpha"){$("alphaDot").style.display="none";renderFeed()}if(v==="track"){renderTracked();renderFeed()}}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(search,400)};
-async function search(){const q=$("q").value.trim();if(!q){show(prev);return}show("search");$("cS").innerHTML=`<div class="empty">Searching…</div>`;
+async function search(){const q=$("q").value.trim();if(!q){show(prev);return}
+  if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(q)){await refreshMints([q]);if(ALL[q]){openCoin(q);return}}
+  show("search");$("cS").innerHTML=`<div class="empty">Searching…</div>`;
   try{const d=await j(`${DS}/latest/dex/search?q=${encodeURIComponent(q)}`);SEARCH=bestPairs(d.pairs).sort((a,b)=>f(b).liq-f(a).liq).slice(0,50);SEARCH.forEach(p=>ALL[p.baseToken.address]=p);renderAll()}
   catch(e){$("cS").innerHTML=`<div class="empty">Search failed: ${esc(e.message)}</div>`}}
 
 // ---------- coin page ----------
 async function openCoin(m){if(!ALL[m])await refreshMints([m]);const p=ALL[m];if(!p){toast("Coin not found");return}cur=p;show("coin");const t=p.baseToken;
   $("chart").src=`https://dexscreener.com/solana/${encodeURIComponent(p.pairAddress)}?embed=1&theme=dark&trades=1&info=0`;
-  $("links").innerHTML=`<a href="#" id="cp">Copy address</a> · <a href="${esc(p.url)}" target="_blank" rel="noopener">DexScreener</a> · <a href="https://solscan.io/token/${esc(t.address)}" target="_blank" rel="noopener">Solscan</a> · <a href="https://rugcheck.xyz/tokens/${esc(t.address)}" target="_blank" rel="noopener">RugCheck</a>`+
-    (p.info?.socials||[]).map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.type)}</a>`).join("")+(p.info?.websites||[]).slice(0,1).map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">website</a>`).join("");
+  const xq=encodeURIComponent(`$${t.symbol} OR ${t.address}`);
+  $("links").innerHTML=`<a href="#" id="cp">Copy address</a> · <a href="${esc(p.url)}" target="_blank" rel="noopener">DexScreener</a> · <a href="https://solscan.io/token/${esc(t.address)}" target="_blank" rel="noopener">Solscan</a> · <a href="https://rugcheck.xyz/tokens/${esc(t.address)}" target="_blank" rel="noopener">RugCheck</a> · <a href="https://x.com/search?q=${xq}&f=live" target="_blank" rel="noopener">Search on 𝕏</a>`+
+    socials(p).map(s=>` · <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.type)}</a>`).join("");
   $("cp").onclick=e=>{e.preventDefault();navigator.clipboard?.writeText(t.address);toast("Address copied")};
-  updCoinNums();safety(p);const a=alerts[t.address];$("alertV").textContent=a?`Alert set at ±${a.pct}% from $${Number(a.price).toPrecision(4)}`:"";history.replaceState(null,"","?coin="+t.address)}
+  updCoinNums();tokenInfo(p);alertsText();$("migAlert").hidden=!BONDING.has(p.dexId);history.replaceState(null,"","?coin="+t.address);limPreview()}
 function updCoinNums(){const p=cur,t=p.baseToken,x=f(p),w=watch.includes(t.address);
   $("coinHead").innerHTML=`${p.info?.imageUrl?`<img src="${esc(p.info.imageUrl)}" alt="">`:""}<div><h1>${esc(t.symbol)} <span class="star${w?" on":""}" data-star="${esc(t.address)}" style="position:static;font-size:15px">★</span></h1><div class="mute">${esc(t.name)} · ${esc(p.dexId)} · ${ago(p.pairCreatedAt)} old</div></div>
-   <div class="stats mono"><div class="st"><div class="k">Price</div><div class="v">$${Number(p.priceUsd||0).toPrecision(4)}</div></div><div class="st"><div class="k">MC</div><div class="v">${fmt(x.mc)}</div></div>
+   <div class="stats mono"><div class="st"><div class="k">Price</div><div class="v">${px(p.priceUsd)}</div></div><div class="st"><div class="k">MC</div><div class="v">${fmt(x.mc)}</div></div>
    <div class="st"><div class="k">Liq</div><div class="v">${fmt(x.liq)}</div></div><div class="st"><div class="k">5m</div><div class="v ${x.m5>=0?"up":"down"}">${pct(x.m5)}</div></div>
    <div class="st"><div class="k">1h</div><div class="v ${x.h1>=0?"up":"down"}">${pct(x.h1)}</div></div><div class="st"><div class="k">1h B/S</div><div class="v"><span class="up">${x.b}</span>/<span class="down">${x.s}</span></div></div>
    <button class="btn sm" id="back">← Back</button></div>`;
   $("back").onclick=()=>{show(prev);history.replaceState(null,"",location.pathname)};
-  const h=holdings[t.address];$("holdV").textContent=h?Number(h.ui).toLocaleString():"0";
-  const c=costs[t.address],price=Number(p.priceUsd||0);
-  if(h&&c&&c.tokens>0){const now=h.ui*price,paid=c.usd*(h.ui/c.tokens),pl=(now/paid-1)*100;$("pnlV").innerHTML=`<span class="${pl>=0?"up":"down"}">${pct(pl)} ($${(now-paid).toFixed(2)})</span>`}else $("pnlV").textContent="—";
+  const h=holdings[t.address];$("holdV").textContent=h?Number(h.ui).toLocaleString()+` ($${(h.ui*Number(p.priceUsd||0)).toFixed(2)})`:"0";
+  const pl=plOf(t.address);$("pnlV").innerHTML=pl?`<span class="${pl.pct>=0?"up":"down"}">${pct(pl.pct)} ($${pl.usd.toFixed(2)})</span>`:"—";
   const fl=flags(p),pick=hatPick(p);
   $("hatV").innerHTML=(pick?`<b class="up">Matches the bot's entry rules.</b> Real buying, healthy pool, a run that is still going.`:`<span>Doesn't match the bot's entry rules right now.</span>`)+
     `<div class="tags" style="margin-top:6px">${fl.map(([n,c])=>`<span class="tag ${c}">${esc(n)}</span>`).join("")||'<span class="tag">no flags</span>'}</div>`}
-async function safety(p){const m=p.baseToken.address;$("safety").textContent="Checking…";
-  try{const r=await j(`https://api.rugcheck.xyz/v1/tokens/${m}/report/summary`);const risks=(r.risks||[]).slice(0,6);
-    $("safety").innerHTML=`<div class="kv"><span>RugCheck score</span><span class="mono">${r.score_normalised??r.score??"—"}</span></div><div class="kv"><span>Liquidity locked</span><span class="mono">${r.lpLockedPct!=null?Math.round(r.lpLockedPct)+"%":"—"}</span></div>`+
-      (risks.length?risks.map(x=>`<div class="kv"><span class="${x.level==="danger"?"down":""}">${esc(x.name)}</span><span class="mono">${esc(x.value||"")}</span></div>`).join(""):`<div class="kv"><span>Risks</span><span class="up">none listed</span></div>`)+
-      `<div class="note" style="margin-top:6px">Catches common scams, not all. A creator can still pull the pool.</div>`}
-  catch(e){$("safety").innerHTML=`<div class="note">RugCheck didn't answer for this coin. Be extra careful.</div>`}}
-$("segB").onclick=()=>{$("segB").classList.add("on");$("segS").classList.remove("on");$("buyPane").hidden=false;$("sellPane").hidden=true};
-$("segS").onclick=()=>{$("segS").classList.add("on");$("segB").classList.remove("on");$("buyPane").hidden=true;$("sellPane").hidden=false};
+function plOf(m){const h=holdings[m],c=costs[m],p=ALL[m];if(!h||!c||!(c.tokens>0)||!p)return null;const now=h.ui*Number(p.priceUsd||0),paid=c.usd*(h.ui/c.tokens);return paid?{pct:(now/paid-1)*100,usd:now-paid,now,paid}:null}
+let holdOpen=false;$("holdToggle").onclick=e=>{e.preventDefault();holdOpen=!holdOpen;$("holdToggle").textContent=holdOpen?"hide":"show";if(cur)renderHolders(cur.baseToken.address)};
+function renderHolders(m){const ri=RISK[m];if(!ri){$("holders").textContent="—";return}const n=holdOpen?20:5;
+  $("holders").innerHTML=ri.hs.slice(0,n).map((h,i)=>`<div class="kv"><span><a href="https://solscan.io/account/${esc(h.owner)}" target="_blank" rel="noopener">${i+1}. ${short(h.owner)}</a>${h.insider?' <span class="tag bad">insider</span>':""}${h.owner===ri.r.creator?' <span class="tag bad">dev</span>':""}</span><span class="mono">${(h.pct||0).toFixed(2)}% <a href="#" data-trackw="${esc(h.owner)}" title="Track this wallet">+track</a></span></div>`).join("")||"No holder data.";
+  document.querySelectorAll("[data-trackw]").forEach(a=>a.onclick=e=>{e.preventDefault();$("twAddr").value=a.dataset.trackw;$("twName").value=(cur?.baseToken.symbol||"")+" holder";$("twAdd").click()})}
+async function tokenInfo(p){const m=p.baseToken.address;$("info").textContent="Checking…";$("holders").textContent="…";
+  try{await riskFor(m);if(cur?.baseToken.address!==m)return;const ri=RISK[m],r=ri.r,risks=(r.risks||[]).slice(0,5);const c=(v,bad)=>`<span class="mono ${bad?"down":"up"}">${v}</span>`;
+    $("info").innerHTML=`<div class="kv"><span>Holders</span><span class="mono">${ri.holders?.toLocaleString()??"—"}</span></div>
+     <div class="kv"><span>Top 10 hold</span>${c(ri.top10.toFixed(1)+"%",ri.top10>40)}</div><div class="kv"><span>Dev holds</span>${c(ri.dev.toFixed(2)+"%",ri.dev>5)}</div>
+     <div class="kv"><span>Insider wallets</span>${c((r.graphInsidersDetected||0)+" · "+ri.ins.toFixed(1)+"%",ri.ins>15)}</div>
+     <div class="kv"><span>Mint / freeze</span>${c(r.mintAuthority?"mint ON":r.freezeAuthority?"freeze ON":"renounced",ri.auth)}</div>
+     <div class="kv"><span>RugCheck score</span><span class="mono">${esc(r.score_normalised??r.score??"—")}</span></div>${r.rugged?`<div class="kv"><span class="down">Marked rugged</span><span></span></div>`:""}
+     ${r.launchpad?.name?`<div class="kv"><span>Launchpad</span><span>${esc(r.launchpad.name)}</span></div>`:""}
+     ${r.creator?`<div class="kv"><span>Dev wallet</span><span class="mono"><a href="https://solscan.io/account/${esc(r.creator)}" target="_blank" rel="noopener">${short(r.creator)}</a> · <a href="https://pump.fun/profile/${esc(r.creator)}" target="_blank" rel="noopener">other coins</a></span></div>`:""}`+
+     risks.map(x=>`<div class="kv"><span class="${x.level==="danger"?"down":"warn"}">${esc(x.name)}</span><span class="mono">${esc(x.value||"")}</span></div>`).join("")+
+     `<div class="note" style="margin-top:6px">Catches common scams, not all. A creator can still pull the pool.</div>`;renderHolders(m);updCoinNums()}
+  catch(e){$("info").innerHTML=`<div class="note">RugCheck didn't answer for this coin. Be extra careful.</div>`;$("holders").textContent="—"}}
+let seg="buy",lside="buy";
+document.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{seg=b.dataset.seg;document.querySelectorAll("[data-seg]").forEach(x=>x.classList.toggle("on",x===b));["buy","sell","lim"].forEach(k=>$("p-"+k).hidden=k!==seg);limPreview()});
+document.querySelectorAll("[data-ls]").forEach(b=>b.onclick=()=>{lside=b.dataset.ls;document.querySelectorAll("[data-ls]").forEach(x=>x.classList.toggle("on",x===b));$("limAmtL").textContent=lside==="buy"?"Spend SOL":"Sell % of coins";$("limAmt").placeholder=lside==="buy"?"0.1":"100";limPreview()});
 document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{$("buyAmt").value=b.dataset.b});
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{$("sellPct").value=b.dataset.s});
-$("buyGo").onclick=()=>buy(cur?.baseToken.address,$("buyAmt").value,$("autoOn").checked);
+$("buyGo").onclick=()=>buy(cur?.baseToken.address,$("buyAmt").value||$("qamt").value,$("autoOn").checked);
 $("sellGo").onclick=()=>sell(cur?.baseToken.address,Number($("sellPct").value||0));
-$("alertSet").onclick=()=>{if(!cur)return;const pc=Number($("alertPct").value||0);if(!(pc>0))return;alerts[cur.baseToken.address]={pct:pc,price:Number(cur.priceUsd),sym:cur.baseToken.symbol};store.set("alerts",alerts);
-  if("Notification"in window&&Notification.permission==="default")Notification.requestPermission();$("alertV").textContent=`Alert set at ±${pc}%`;toast("Price alert set")};
+$("initGo").onclick=()=>{const m=cur?.baseToken.address,pl=m&&plOf(m);if(!pl||pl.now<=pl.paid){toast("You're not in profit on this coin yet");return}sell(m,Math.min(100,Math.ceil(pl.paid/pl.now*100)))};
+function alertsText(){const a=alerts[cur.baseToken.address]||{};$("alertV").textContent=[a.pct?`move ±${a.pct}%`:"",a.mc?`MC ${fmt(a.mc)}`:"",a.mig?"migration":""].filter(Boolean).map(s=>"Alert on "+s).join(" · ")}
+function saveAlert(k,v,extra){const m=cur.baseToken.address;alerts[m]={...(alerts[m]||{}),sym:cur.baseToken.symbol,price:Number(cur.priceUsd),...extra,[k]:v};store.set("alerts",alerts);
+  if("Notification"in window&&Notification.permission==="default")Notification.requestPermission();alertsText()}
+$("alertSet").onclick=()=>{if(!cur)return;const v=Number($("alertPct").value||0);if(v>0){saveAlert("pct",v);toast("Price alert set")}};
+$("alertMcSet").onclick=()=>{if(!cur)return;const v=Number($("alertMc").value||0);if(v>0){saveAlert("mc",v,{mcUp:v>f(cur).mc});toast("Market cap alert set")}};
+$("migAlert").onclick=()=>{if(!cur)return;saveAlert("mig",true);toast("You'll get an alert when it migrates")};
 
 // ---------- wallet ----------
 function getProvider(){return window.phantom?.solana||window.solflare||window.backpack?.solana||window.solana||null}
 async function connect(){provider=getProvider();if(!provider){toast("No Solana wallet found. Install Phantom or Solflare and reload. On a phone, open this page in the wallet's own browser.",7000);return false}
-  try{const r=await provider.connect();wallet=(r?.publicKey||provider.publicKey).toString();$("connect").textContent=wallet.slice(0,4)+"…"+wallet.slice(-4);await refreshPort();return true}catch(e){toast("Connection cancelled");return false}}
+  try{const r=await provider.connect();wallet=(r?.publicKey||provider.publicKey).toString();$("connect").textContent=short(wallet);await refreshPort();return true}catch(e){toast("Connection cancelled");return false}}
 $("connect").onclick=()=>wallet?show("port"):connect();
 async function refreshPort(){if(!wallet)return;
   try{const h=await j(`${JUP}/ultra/v1/holdings/${wallet}`);solBal=Number(h.uiAmount||0);$("solBal").textContent=solBal.toFixed(3)+" SOL";holdings={};
-    for(const[m,acc]of Object.entries(h.tokens||{})){const ui=acc.reduce((s,a)=>s+Number(a.uiAmount||0),0),raw=acc.reduce((s,a)=>s+BigInt(a.amount||"0"),0n);if(ui>0)holdings[m]={ui,raw}}
-    const ms=Object.keys(holdings).filter(m=>!ALL[m]);if(ms.length)await refreshMints(ms.slice(0,60));
-    const rows=Object.keys(holdings).map(m=>{const p=ALL[m],price=Number(p?.priceUsd||0),val=holdings[m].ui*price,c=costs[m];const paid=c&&c.tokens?c.usd*(holdings[m].ui/c.tokens):null;return{m,p,val,pl:paid?(val/paid-1)*100:null}}).sort((a,b)=>b.val-a.val);
-    $("portT").innerHTML=`<table class="tbl"><tr><th>Coin</th><th>Value</th><th>P&amp;L</th><th>Auto order</th><th></th></tr><tr><td>SOL</td><td class="mono">${solBal.toFixed(4)} SOL</td><td></td><td></td><td></td></tr>`+
-      rows.map(r=>`<tr><td><a href="#" data-open="${esc(r.m)}">${esc(r.p?.baseToken.symbol||r.m.slice(0,6))}</a></td><td class="mono">${r.val?"$"+r.val.toFixed(2):"—"}</td><td class="mono ${r.pl>=0?"up":"down"}">${r.pl!=null?pct(r.pl):"—"}</td>
-      <td class="mono mute">${orders[r.m]?`TP +${orders[r.m].tp}% · SL −${orders[r.m].sl}%`:"—"}</td><td><button class="btn sell sm" data-sellall="${esc(r.m)}">Sell all</button></td></tr>`).join("")+`</table>`;
-    document.querySelectorAll("[data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();openCoin(a.dataset.open)});
-    document.querySelectorAll("[data-sellall]").forEach(b=>b.onclick=()=>sell(b.dataset.sellall,100));renderOrders();if(view==="coin"&&cur)updCoinNums()}
+    for(const[m,acc]of Object.entries(h.tokens||{})){if(m===SOL)continue;const ui=acc.reduce((s,a)=>s+Number(a.uiAmount||0),0),raw=acc.reduce((s,a)=>s+BigInt(a.amount||"0"),0n);if(ui>0)holdings[m]={ui,raw,dec:acc[0]?.decimals}}
+    const ms=Object.keys(holdings).filter(m=>!ALL[m]);if(ms.length)await refreshMints(ms.slice(0,90));
+    const rows=Object.keys(holdings).map(m=>{const p=ALL[m],val=holdings[m].ui*Number(p?.priceUsd||0);return{m,p,val,pl:plOf(m)}}).filter(r=>r.val>=0.01||r.pl).sort((a,b)=>b.val-a.val);
+    const tot=rows.reduce((s,r)=>s+r.val,0)+solBal*solUsd;$("portSum").innerHTML=`<span class="mono" style="color:var(--ink)">$${tot.toFixed(2)}</span>`;
+    $("portT").innerHTML=`<table class="tbl"><tr><th>Coin</th><th>Value</th><th>P&amp;L</th><th>MC</th><th>Auto order</th><th></th></tr><tr><td>SOL</td><td class="mono">${solBal.toFixed(4)} SOL</td><td></td><td></td><td></td><td></td></tr>`+
+      rows.map(r=>`<tr><td><a href="#" data-open="${esc(r.m)}">${esc(r.p?.baseToken.symbol||short(r.m))}</a></td><td class="mono">${r.val?"$"+r.val.toFixed(2):"—"}</td><td class="mono ${r.pl?.pct>=0?"up":"down"}">${r.pl?pct(r.pl.pct)+" ($"+r.pl.usd.toFixed(2)+")":"—"}</td><td class="mono">${fmt(r.p?f(r.p).mc:null)}</td>
+      <td class="mono mute">${orders[r.m]?`TP +${orders[r.m].tp}% · SL −${orders[r.m].sl}%`:"—"}</td><td style="white-space:nowrap"><button class="btn sm" data-card="${esc(r.m)}">P&amp;L card</button> <button class="btn sell sm" data-psell="${esc(r.m)}">Sell all</button></td></tr>`).join("")+`</table>`;
+    document.querySelectorAll("#portT [data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();openCoin(a.dataset.open)});document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>pnlCard(b.dataset.card));
+    document.querySelectorAll("[data-psell]").forEach(b=>b.onclick=()=>sell(b.dataset.psell,100));
+    renderOrders();renderHist();loadLimits();renderAll()}
   catch(e){$("portT").innerHTML=`<div class="note">Couldn't load your wallet (${esc(e.message)}).</div>`}}
 function renderOrders(){const ks=Object.keys(orders);$("ordT").innerHTML=ks.length?`<table class="tbl"><tr><th>Coin</th><th>Entry</th><th>Take profit</th><th>Stop loss</th><th></th></tr>`+
-  ks.map(m=>`<tr><td>${esc(orders[m].sym)}</td><td class="mono">$${Number(orders[m].entry).toPrecision(4)}</td><td class="mono up">+${orders[m].tp}%</td><td class="mono down">−${orders[m].sl}%</td><td><button class="btn sm" data-cancel="${esc(m)}">Cancel</button></td></tr>`).join("")+`</table>`:"None yet.";
+  ks.map(m=>`<tr><td>${esc(orders[m].sym)}</td><td class="mono">${px(orders[m].entry)}</td><td class="mono up">+${orders[m].tp}%</td><td class="mono down">−${orders[m].sl}%</td><td><button class="btn sm" data-cancel="${esc(m)}">Cancel</button></td></tr>`).join("")+`</table>`:`<span class="mute">None yet. Set them from a coin's Buy panel.</span>`;
   document.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{delete orders[b.dataset.cancel];store.set("orders",orders);renderOrders()})}
+function renderHist(){$("histT").innerHTML=hist.length?`<table class="tbl"><tr><th>When</th><th>Side</th><th>Coin</th><th>Amount</th><th>Tx</th></tr>`+hist.slice(0,60).map(h=>`<tr><td class="mono mute">${new Date(h.t).toLocaleString()}</td><td class="${h.side.includes("buy")?"up":"down"}">${esc(h.side)}</td>
+  <td><a href="#" data-open="${esc(h.m)}">${esc(h.sym)}</a></td><td class="mono">${esc(h.amt)}</td><td><a href="https://solscan.io/tx/${esc(h.sig)}" target="_blank" rel="noopener">view</a></td></tr>`).join("")+`</table>`:`<span class="mute">Your trades from this terminal show up here.</span>`;
+  document.querySelectorAll("#histT [data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();openCoin(a.dataset.open)})}
 
 // ---------- trading ----------
 let busy=false;
+async function signSend(b64){const r=await provider.signAndSendTransaction(b64tx(b64));return r.signature||r}
 async function swap(inMint,outMint,amount,label){
   if(!wallet&&!(await connect()))return null;if(busy){toast("Finish the trade in your wallet first");return null}busy=true;
   const slip=Math.round(Math.max(0.1,Number($("slip").value)||10)*100);
@@ -263,38 +394,96 @@ async function swap(inMint,outMint,amount,label){
     const imp=Number(q.priceImpactPct||0)*100;if(imp>5&&!confirm(`Price impact ${imp.toFixed(1)}%: you lose that much just by trading. Continue?`)){$("quote").textContent="Cancelled.";return null}
     const s=await j(`${JUP}/swap/v1/swap`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quoteResponse:q,userPublicKey:wallet,wrapAndUnwrapSol:true,dynamicComputeUnitLimit:true,
       prioritizationFeeLamports:{priorityLevelWithMaxLamports:{maxLamports:3000000,priorityLevel:$("prio").value}}})});
-    const tx=solanaWeb3.VersionedTransaction.deserialize(Uint8Array.from(atob(s.swapTransaction),c=>c.charCodeAt(0)));
-    $("quote").textContent="Confirm in your wallet…";const r=await provider.signAndSendTransaction(tx);const sig=r.signature||r;
-    $("quote").innerHTML=`${esc(label)} sent · <a href="https://solscan.io/tx/${esc(sig)}" target="_blank" rel="noopener">Solscan</a>`;toast(label+" sent");setTimeout(refreshPort,7000);return q}
+    $("quote").textContent="Confirm in your wallet…";const sig=await signSend(s.swapTransaction);
+    $("quote").innerHTML=`${esc(label)} sent · <a href="https://solscan.io/tx/${esc(sig)}" target="_blank" rel="noopener">Solscan</a>`;toast(label+" sent");q.sig=sig;setTimeout(refreshPort,7000);return q}
   catch(e){$("quote").textContent="";toast(/reject|cancel|denied/i.test(e.message||"")?"Cancelled in wallet":"Trade failed: "+(e.message||e),6000);return null}
   finally{busy=false}}
+function logTrade(side,m,amt,sig){hist.unshift({t:Date.now(),side,m,sym:ALL[m]?.baseToken.symbol||short(m),amt,sig});hist=hist.slice(0,300);store.set("hist",hist);renderHist()}
+const DEC={};async function decimals(m){if(DEC[m]!=null)return DEC[m];if(holdings[m]?.dec!=null)return DEC[m]=holdings[m].dec;try{const r=await j(`${JUP}/price/v3?ids=${m}`);DEC[m]=r[m]?.decimals??6}catch(e){DEC[m]=6}return DEC[m]}
 async function buy(m,sol,auto){if(!m){toast("Pick a coin first");return}const lam=Math.round(Number(sol)*1e9);if(!(lam>0)){toast("Enter an amount of SOL");return}
-  const p=ALL[m],sym=p?.baseToken.symbol||"coin",q=await swap(SOL,m,lam,`Buy ${sol} SOL of ${sym}`);if(!q)return;
-  let solUsd=0;try{solUsd=Number((await j(`${JUP}/price/v3?ids=${SOL}`))[SOL].usdPrice)}catch(e){}
-  const tokens=Number(q.outAmount)/Math.pow(10,(await decimals(m)));const c=costs[m]||{usd:0,tokens:0};c.usd+=Number(sol)*solUsd;c.tokens+=tokens;costs[m]=c;store.set("costs",costs);
-  if(auto){orders[m]={sym,entry:Number(p?.priceUsd||0),tp:Number($("tp").value||30),sl:Number($("sl").value||15)};store.set("orders",orders);renderOrders();toast(`Auto sell set: +${orders[m].tp}% / −${orders[m].sl}%`)}}
-const DEC={};async function decimals(m){if(DEC[m]!=null)return DEC[m];try{const r=await j(`${JUP}/price/v3?ids=${m}`);DEC[m]=r[m]?.decimals??6}catch(e){DEC[m]=6}return DEC[m]}
+  const p=ALL[m],sym=p?.baseToken.symbol||"coin",q=await swap(SOL,m,lam,`Buy ${sol} SOL of ${sym}`);if(!q)return;logTrade("buy",m,sol+" SOL",q.sig);
+  const dec=await decimals(m),tokens=Number(q.outAmount)/Math.pow(10,dec);const c=costs[m]||{usd:0,tokens:0};c.usd+=Number(sol)*solUsd;c.tokens+=tokens;costs[m]=c;store.set("costs",costs);
+  if(auto){orders[m]={sym,entry:Number(p?.priceUsd||0),tp:Number($("tp").value||30),sl:Number($("sl").value||15)};store.set("orders",orders);renderOrders();toast(`Auto sell set: +${orders[m].tp}% / −${orders[m].sl}%`)}
+  if(auto&&$("tpChain").checked&&p?.priceUsd){const tgt=Number(p.priceUsd)*(1+Number($("tp").value||30)/100),raw=BigInt(q.outAmount);setTimeout(()=>placeLimit({side:"sell",m,price:tgt,rawTokens:raw,exp:0}),2500)}}
 async function sell(m,p){if(!m){toast("Pick a coin first");return}if(!wallet&&!(await connect()))return;await refreshPort();const h=holdings[m];if(!h){toast("You don't hold this coin");return}
   if(!(p>0&&p<=100)){toast("Enter a % between 1 and 100");return}const amt=p>=100?h.raw:h.raw*BigInt(Math.round(p))/100n;
-  const q=await swap(m,SOL,amt.toString(),`Sell ${p}% of ${ALL[m]?.baseToken.symbol||"coin"}`);if(q&&p>=100){delete orders[m];delete costs[m];store.set("orders",orders);store.set("costs",costs);renderOrders()}}
+  const q=await swap(m,SOL,amt.toString(),`Sell ${p}% of ${ALL[m]?.baseToken.symbol||"coin"}`);if(!q)return;logTrade("sell",m,p+"%",q.sig);
+  if(p>=100){delete orders[m];delete costs[m];store.set("orders",orders);store.set("costs",costs);renderOrders()}
+  else if(costs[m]){costs[m].usd*=1-p/100;costs[m].tokens*=1-p/100;store.set("costs",costs)}}
 function quickBuy(m){const a=Number($("qamt").value||0);if(!(a>0)){toast("Set your ⚡ amount first");return}buy(m,a,$("autoOn").checked)}
 
+// ---------- limit orders (Jupiter, on-chain) ----------
+function limTarget(){const p=cur;if(!p)return null;const v=Number($("limVal").value||0),price=Number(p.priceUsd||0),mc=f(p).mc;if(!(v>0)||!price)return null;
+  const by=$("limBy").value;return by==="price"?v:by==="mc"?(mc?price*v/mc:null):price*(1+v/100)}
+function limPreview(){if(seg!=="lim"||!cur)return;const t=limTarget(),price=Number(cur.priceUsd||0),mc=f(cur).mc;
+  if(!t){$("limInfo").textContent=`Now: price ${px(price)} · MC ${fmt(mc)}. ${lside==="buy"?"A buy limit fills when the price drops to your level.":"A sell limit fills when the price rises to your level."}`;return}
+  const ch=(t/price-1)*100,bad=lside==="buy"?ch>=0:ch<=0;$("limInfo").innerHTML=`Fills at ${px(t)} (MC ≈ ${fmt(mc*t/price)}), <span class="${ch>=0?"up":"down"}">${pct(ch)}</span> from now.`+(bad?` <span class="warn">That's past the current price, so it fills right away.</span>`:"")}
+["limVal","limBy","limAmt"].forEach(id=>$(id).addEventListener("input",limPreview));
+$("limGo").onclick=async()=>{if(!cur)return;const t=limTarget();if(!t){toast("Set a trigger level");return}const m=cur.baseToken.address,exp=Number($("limExp").value);
+  if(lside==="buy"){const sol=Number($("limAmt").value||0);if(!(sol>0)){toast("Enter how much SOL to spend");return}placeLimit({side:"buy",m,price:t,sol,exp})}
+  else{if(!wallet&&!(await connect()))return;await refreshPort();const h=holdings[m];if(!h){toast("You don't hold this coin");return}const pc=Math.min(100,Number($("limAmt").value||100));
+    placeLimit({side:"sell",m,price:t,rawTokens:pc>=100?h.raw:h.raw*BigInt(Math.round(pc))/100n,exp})}};
+async function placeLimit({side,m,price,sol,rawTokens,exp}){if(!wallet&&!(await connect()))return;if(busy){toast("Finish the trade in your wallet first");return}
+  if(!solUsd){try{solUsd=Number((await j(`${JUP}/price/v3?ids=${SOL}`))[SOL].usdPrice)}catch(e){}}if(!solUsd){toast("Couldn't get the SOL price, try again");return}
+  const dec=await decimals(m);let making,taking,inM,outM,usd;
+  if(side==="buy"){inM=SOL;outM=m;making=BigInt(Math.round(sol*1e9));usd=sol*solUsd;taking=BigInt(Math.floor(usd/price*Math.pow(10,dec)))}
+  else{inM=m;outM=SOL;making=rawTokens;const ui=Number(rawTokens)/Math.pow(10,dec);usd=ui*price;taking=BigInt(Math.floor(usd/solUsd*1e9))}
+  if(usd<5){toast("Limit orders need at least about $5 of value");return}
+  busy=true;try{$("quote").textContent="Preparing limit order…";
+    const body={inputMint:inM,outputMint:outM,maker:wallet,payer:wallet,params:{makingAmount:making.toString(),takingAmount:taking.toString()},computeUnitPrice:"auto"};
+    if(exp)body.params.expiredAt=String(Math.floor(Date.now()/1e3)+exp);
+    const r=await j(`${JUP}/trigger/v1/createOrder`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.transaction)throw new Error(r.error||"no transaction returned");
+    $("quote").textContent="Confirm the limit order in your wallet…";const sig=await signSend(r.transaction);
+    logTrade("limit "+side,m,side==="buy"?`${sol} SOL @ ${px(price)}`:`@ ${px(price)}`,sig);$("quote").innerHTML=`Limit ${side} placed at ${px(price)} · <a href="https://solscan.io/tx/${esc(sig)}" target="_blank" rel="noopener">Solscan</a>`;toast(`Limit ${side} placed`);setTimeout(loadLimits,8000)}
+  catch(e){$("quote").textContent="";toast(/reject|cancel|denied/i.test(e.message||"")?"Cancelled in wallet":"Limit order failed: "+(e.message||e),7000)}finally{busy=false}}
+async function loadLimits(){if(!wallet)return;try{const r=await j(`${JUP}/trigger/v1/getTriggerOrders?user=${wallet}&orderStatus=active`);const os=r.orders||[];
+    const ms=os.flatMap(o=>[o.inputMint,o.outputMint]).filter(x=>x&&x!==SOL&&!ALL[x]);if(ms.length)await refreshMints(ms);
+    $("limT").innerHTML=os.length?`<table class="tbl"><tr><th>Coin</th><th>Side</th><th>Amount</th><th>Fills at</th><th>Filled</th><th></th></tr>`+os.map(o=>{const isBuy=o.inputMint===SOL,m=isBuy?o.outputMint:o.inputMint,p=ALL[m];
+      const mk=Number(o.makingAmount||0),tk=Number(o.takingAmount||0),rem=Number(o.remainingMakingAmount??o.makingAmount??0);
+      const at=mk&&tk?(isBuy?(mk/tk).toPrecision(4):(tk/mk).toPrecision(4))+" SOL each":"—";
+      return `<tr><td><a href="#" data-open="${esc(m)}">${esc(p?.baseToken.symbol||short(m))}</a></td><td class="${isBuy?"up":"down"}">${isBuy?"buy":"sell"}</td><td class="mono">${esc(o.makingAmount)}${isBuy?" SOL":""}</td><td class="mono">${at}</td><td class="mono">${mk?Math.round((1-rem/mk)*100)+"%":"—"}</td>
+       <td><button class="btn sm" data-lcancel="${esc(o.orderKey||o.publicKey||o.id)}">Cancel</button></td></tr>`}).join("")+`</table>`:`<span class="mute">No open limit orders.</span>`;
+    document.querySelectorAll("#limT [data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();openCoin(a.dataset.open)});
+    document.querySelectorAll("[data-lcancel]").forEach(b=>b.onclick=()=>cancelLimit(b.dataset.lcancel))}
+  catch(e){$("limT").innerHTML=`<span class="mute">Couldn't load limit orders (${esc(e.message)}).</span>`}}
+async function cancelLimit(order){if(busy)return;busy=true;try{const r=await j(`${JUP}/trigger/v1/cancelOrder`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({maker:wallet,computeUnitPrice:"auto",order})});
+    await signSend(r.transaction);toast("Limit order cancelled");setTimeout(loadLimits,8000)}catch(e){toast(/reject|cancel|denied/i.test(e.message||"")?"Kept the order":"Cancel failed: "+(e.message||e),6000)}finally{busy=false}}
+
+// ---------- P&L card ----------
+function pnlCard(m){m=m||cur?.baseToken.address;const p=ALL[m],pl=plOf(m);if(!p||!pl){toast("No P&L yet: buy it from this terminal first");return}
+  const c=document.createElement("canvas");c.width=1200;c.height=630;const g=c.getContext("2d");const up=pl.pct>=0;
+  const grd=g.createLinearGradient(0,0,1200,630);grd.addColorStop(0,"#0b0b0e");grd.addColorStop(1,up?"#0f1f17":"#1f0f12");g.fillStyle=grd;g.fillRect(0,0,1200,630);
+  g.strokeStyle="#c9a15a";g.lineWidth=3;g.strokeRect(24,24,1152,582);
+  g.fillStyle="#c9a15a";g.font="800 34px Manrope,sans-serif";g.fillText("HatCryptoBot Terminal",70,100);
+  g.fillStyle="#ececf1";g.font="800 88px Manrope,sans-serif";g.fillText("$"+p.baseToken.symbol,70,250);
+  g.fillStyle=up?"#3ecf8e":"#f0616d";g.font="800 150px JetBrains Mono,monospace";g.fillText(pct(pl.pct),70,420);
+  g.font="600 40px JetBrains Mono,monospace";g.fillText((up?"+":"−")+"$"+Math.abs(pl.usd).toFixed(2),70,500);
+  g.fillStyle="#8a8a96";g.font="500 26px Manrope,sans-serif";g.fillText(`Bought $${pl.paid.toFixed(2)} · Now $${pl.now.toFixed(2)} · MC ${fmt(f(p).mc)}`,70,560);
+  const a=document.createElement("a");a.download=`pnl-${p.baseToken.symbol}.png`;a.href=c.toDataURL("image/png");a.click();toast("P&L card saved")}
+$("pnlCard").onclick=()=>pnlCard();
+
 // ---------- watchers: auto TP/SL and alerts ----------
-async function checkOrders(){const ms=[...new Set([...Object.keys(orders),...Object.keys(alerts)])].filter(Boolean);if(!ms.length)return;await refreshMints(ms);
-  for(const m of Object.keys(orders)){const o=orders[m],p=ALL[m];if(!p||!o.entry)continue;const ch=(Number(p.priceUsd)/o.entry-1)*100;
-    if(ch>=o.tp||ch<=-o.sl){toast(`${o.sym} hit ${ch>=o.tp?"take-profit":"stop-loss"} (${pct(ch)}). Confirm the sell in your wallet.`,8000);notify(`${o.sym} ${pct(ch)}`,"Auto sell ready: confirm in your wallet");await sell(m,100);break}}
-  for(const m of Object.keys(alerts)){const a=alerts[m],p=ALL[m];if(!p)continue;const ch=(Number(p.priceUsd)/a.price-1)*100;
-    if(Math.abs(ch)>=a.pct){notify(`${a.sym} moved ${pct(ch)}`,"HatCryptoBot price alert");toast(`Alert: ${a.sym} moved ${pct(ch)}`,8000);delete alerts[m];store.set("alerts",alerts)}}}
+async function checkOrders(){for(const m of Object.keys(orders)){const o=orders[m],p=ALL[m];if(!p||!o.entry)continue;const ch=(Number(p.priceUsd)/o.entry-1)*100;
+    if(ch>=o.tp||ch<=-o.sl){toast(`${o.sym} hit ${ch>=o.tp?"take-profit":"stop-loss"} (${pct(ch)}). Confirm the sell in your wallet.`,8000);beep(660);notify(`${o.sym} ${pct(ch)}`,"Auto sell ready: confirm in your wallet");await sell(m,100);break}}
+  for(const m of Object.keys(alerts)){const a=alerts[m],p=ALL[m];if(!p)continue;const ch=(Number(p.priceUsd)/a.price-1)*100,mc=f(p).mc;let hit=null;
+    if(a.pct&&Math.abs(ch)>=a.pct){hit=`moved ${pct(ch)}`;delete a.pct}
+    if(a.mc&&(a.mcUp?mc>=a.mc:mc<=a.mc)){hit=`market cap hit ${fmt(mc)}`;delete a.mc}
+    if(hit){beep(990);notify(`${a.sym} ${hit}`,"HatCryptoBot alert");toast(`Alert: ${a.sym} ${hit}`,8000)}
+    if(!a.pct&&!a.mc&&!a.mig)delete alerts[m]}store.set("alerts",alerts)}
 function notify(t,b){try{if("Notification"in window&&Notification.permission==="granted")new Notification(t,{body:b})}catch(e){}}
 
 // ---------- keyboard ----------
-document.addEventListener("keydown",e=>{if(e.target.matches("input,select,textarea")){if(e.key==="Escape")e.target.blur();return}
-  if(e.key==="/"){e.preventDefault();$("q").focus()}else if(e.key==="Escape"&&view==="coin")show(prev)
+document.addEventListener("keydown",e=>{if(e.target.matches("input,select,textarea")){if(e.key==="Escape")e.target.blur();return}if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==="/"){e.preventDefault();$("q").focus()}else if(["1","2","3"].includes(e.key))applyPreset(+e.key-1)
+  else if(e.key==="Escape"&&view==="coin")show(prev)
   else if(view==="coin"&&cur){if(e.key==="b")quickBuy(cur.baseToken.address);if(e.key==="s")sell(cur.baseToken.address,100);if(e.key==="w")toggleWatch(cur.baseToken.address)}});
 
-loadPulse();setInterval(loadPulse,20000);setInterval(()=>{if(wallet)refreshPort()},45000);
+setSound(sound);applyPreset(preIdx,true);renderFeed();renderTracked();renderHist();
+loadPulse();setInterval(loadPulse,15000);setInterval(()=>{if(wallet)refreshPort()},45000);setInterval(pollWallets,60000);setTimeout(pollWallets,4000);
+setInterval(()=>{if(view==="alpha"||view==="track")renderFeed()},30000);
 const pre=new URLSearchParams(location.search).get("coin");if(pre)openCoin(pre);
-(async()=>{const pv=getProvider();if(pv?.isConnected&&pv.publicKey){provider=pv;wallet=pv.publicKey.toString();$("connect").textContent=wallet.slice(0,4)+"…"+wallet.slice(-4);refreshPort()}})();
+(async()=>{const pv=getProvider();if(pv?.isConnected&&pv.publicKey){provider=pv;wallet=pv.publicKey.toString();$("connect").textContent=short(wallet);refreshPort()}})();
 </script>
 </body>
 </html>
