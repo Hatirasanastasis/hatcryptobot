@@ -117,7 +117,7 @@ td{border-bottom-color:#211e1a}
       <div class="row" style="margin-top:10px"><button class="btn" id="testOrder">Test order (buy ~$5 BTC, sell it back)</button></div>
       <pre class="s" id="testOut" style="white-space:pre-wrap;margin:8px 0 0" hidden></pre></div>
     <div class="card" style="margin-top:14px"><h2>Open positions</h2>
-      <table><thead><tr><th>Coin</th><th>Strategy</th><th>In (SOL)</th><th>Now (SOL)</th><th>P&amp;L</th></tr></thead><tbody id="posT"></tbody></table></div>
+      <table><thead><tr><th>Coin</th><th>Strategy</th><th>In (SOL)</th><th>Now (SOL)</th><th>P&amp;L</th><th>Open in</th></tr></thead><tbody id="posT"></tbody></table></div>
   </section>
 
   <!-- CONTROL -->
@@ -183,6 +183,13 @@ td{border-bottom-color:#211e1a}
           <input id="xPass" type="password" placeholder="Passphrase (if the exchange uses one)"><input id="xBudget" type="number" min="0" placeholder="Real-money budget (USDT/USDC)"></div>
         <div class="row" style="margin-top:8px"><button class="btn primary" id="xSave">Save &amp; test</button></div>
         <p class="s" id="t_ex" style="margin:8px 0 0">—</p></div>
+      <div class="card"><h2>5 · Axiom or Padre (Terminal)</h2>
+        <ol class="s"><li>In Axiom or Padre, make a <b>separate wallet</b> just for the bot and put only your bot budget in it.</li>
+          <li>In that app's wallet settings choose <b>Export private key</b> and copy it.</li>
+          <li>Go to <b>Wallet &amp; keys</b> here, paste it into <b>Wallet private key</b>, press Save, then <b>Test</b> on card 1.</li></ol>
+        <p class="s" style="margin:8px 0 0">The bot then trades that wallet directly on Solana, and every buy and sell shows up in your Axiom / Padre portfolio, where you can also sell by hand.
+          Each coin in Overview and Trades gets <b>Axiom</b> / <b>Padre</b> buttons to open it there. Never paste the key anywhere else.</p>
+        <div class="row" style="margin-top:8px"><a class="btn" href="https://axiom.trade" target="_blank" rel="noopener">Open Axiom</a><a class="btn" href="https://trade.padre.gg" target="_blank" rel="noopener">Open Padre</a></div></div>
       <div class="card"><h2>Optional · Fast server (Helius, free)</h2>
         <ol class="s"><li>Press <b>Get free server</b> → sign up → copy your <b>RPC URL</b>.</li><li>Paste it here.</li><li>Press <b>Save &amp; test</b>. Makes real trades faster and turns on smart-money tracking.</li></ol>
         <div class="row"><a class="btn" href="https://www.helius.dev" target="_blank" rel="noopener">Get free server</a></div>
@@ -328,8 +335,9 @@ async function refresh(){
   $("kOkx").textContent=S.okx_keys?"(set)":"(not set)";
   $("kAi").textContent=S.ai_key?"(set)":"(not set)";
   $("botState").textContent=r.bot?"Running":"Stopped"; $("sniperState").textContent=r.sniper?"Running":"Stopped"; $("copyState").textContent=r.copy?"Running":"Stopped";
-  $("posT").innerHTML=S.positions.length?S.positions.map(p=>{const ch=(p.value/p.cost-1)*100;return `<tr><td>${esc(p.sym)}</td><td><span class="tag">${esc(p.strategy)}</span></td><td>${p.cost.toFixed(4)}</td><td>${p.value.toFixed(4)}</td><td class="${ch>=0?"up":"down"}">${sgn(ch,1)}%</td></tr>`}).join(""):`<tr><td colspan="5" class="why">No coins held right now.</td></tr>`;
-  $("tradeT").innerHTML=S.trades.length?S.trades.map(t=>`<tr><td>${esc((t.time||"").slice(11,19))}</td><td class="${t.side==="buy"?"up":"down"}">${t.side.toUpperCase()}</td><td>${esc(t.symbol)}</td><td><span class="tag">${esc(t.strategy||"")}</span></td><td>${(t.sol||0).toFixed(4)}</td><td class="${(t.pnl_sol||0)>=0?"up":"down"}">${t.pnl_sol!=null?sgn(t.pnl_sol,4):""}</td><td class="why">${esc(t.reason||"")}</td></tr>`).join(""):`<tr><td colspan="7" class="why">No trades yet.</td></tr>`;
+  function coinLinks(m){if(!m||!S.links)return"";return Object.entries(S.links).map(([n,u])=>`<a class="tag" href="${esc(u.replace("{mint}",m))}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" ")}
+  $("posT").innerHTML=S.positions.length?S.positions.map(p=>{const ch=(p.value/p.cost-1)*100;return `<tr><td>${esc(p.sym)}</td><td><span class="tag">${esc(p.strategy)}</span></td><td>${p.cost.toFixed(4)}</td><td>${p.value.toFixed(4)}</td><td class="${ch>=0?"up":"down"}">${sgn(ch,1)}%</td><td>${coinLinks(p.mint)}</td></tr>`}).join(""):`<tr><td colspan="6" class="why">No coins held right now.</td></tr>`;
+  $("tradeT").innerHTML=S.trades.length?S.trades.map(t=>`<tr><td>${esc((t.time||"").slice(11,19))}</td><td class="${t.side==="buy"?"up":"down"}">${t.side.toUpperCase()}</td><td>${esc(t.symbol)} ${coinLinks(t.mint)}</td><td><span class="tag">${esc(t.strategy||"")}</span></td><td>${(t.sol||0).toFixed(4)}</td><td class="${(t.pnl_sol||0)>=0?"up":"down"}">${t.pnl_sol!=null?sgn(t.pnl_sol,4):""}</td><td class="why">${esc(t.reason||"")}</td></tr>`).join(""):`<tr><td colspan="7" class="why">No trades yet.</td></tr>`;
   const names=new Set([...Object.keys(S.edge.verdict||{}),...Object.keys(S.by_strategy||{})]);
   $("stratT").innerHTML=[...names].map(n=>{const v=(S.edge.verdict||{})[n]||"—",b=S.by_strategy[n]||{n:0,w:0,pnl:0};
     const cls=v==="trade"?"p-trade":v==="probation"?"p-prob":"p-shadow",lab=v==="trade"?"TRADING":v==="probation"?"HALF SIZE":v==="shadow"?"BLOCKED":"—";

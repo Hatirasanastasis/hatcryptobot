@@ -34,7 +34,11 @@ PORT = int(os.environ.get("HCB_PORT", "8777"))
 KEEP = {"config.json", ".env", "wallets.json", "events.json", "state.json", "sniper_state.json", "copy_state.json"}
 PROCS = {}                                                  # name -> Popen
 LIVE = {}                                                   # name -> started in live mode (for restarts)
-APP_VERSION = "1.14.6"
+APP_VERSION = "1.15.0"
+# "open this coin" buttons; {mint} = token address. Editable in config.json → open_links.
+DEFAULT_LINKS = {"Axiom": "https://axiom.trade/meme/{mint}?chain=sol",
+                 "Padre": "https://trade.padre.gg/trade/solana/{mint}",
+                 "DexScreener": "https://dexscreener.com/solana/{mint}"}
 UPDATE_URL = "https://raw.githubusercontent.com/Hatirasanastasis/hatcryptobot/main/"
 UPDATE_STATUS = {"checked": None, "msg": "not checked yet", "latest": None}
 
@@ -512,9 +516,10 @@ def snapshot():
     return {
         "mode": cfg.get("mode", "paper"), "running": {n: running(n) for n in SCRIPTS},
         "sol_usd": px, "equity_sol": eq, "start_sol": start_eq, "cash_sol": sol_free,
-        "positions": [{"sym": p.get("symbol"), "strategy": p.get("strategy"), "cost": p.get("cost_sol"),
+        "positions": [{"sym": p.get("symbol"), "mint": m, "strategy": p.get("strategy"), "cost": p.get("cost_sol"),
                        "value": p.get("last_value_sol", p.get("cost_sol")), "opened": p.get("opened"),
-                       "url": p.get("pair_url")} for p in pos.values()],
+                       "url": p.get("pair_url")} for m, p in pos.items()],
+        "links": cfg.get("open_links") or DEFAULT_LINKS,
         "trades": list(reversed(st.get("trades", [])[-60:])),
         "closed": len(res), "wins": wins, "by_strategy": by,
         "edge": {"verdict": edge.get("verdict", {}), "why": edge.get("why", {}), "time": edge.get("time")},

@@ -1,5 +1,5 @@
 {
- "version": "1.14.6",
+ "version": "1.15.0",
  "files": {
   "bot/.env.example": "d627ccce2b4b67934a4fcca8b9ae03b0f8ee45a0de7f75e85eab22b1e72dcd95",
   "bot/GO_LIVE.md": "de661ca7a79ee277860dfe5495a11d697fd4b864cd720c0f4e7e77b466b82001",
@@ -25,7 +25,7 @@
   "bot/strategy.py": "4c21ccc9c4a65e6560d34c1bb4c09a89f9774d3a35de6634a1e36f653f848613",
   "bot/stream.py": "86d4ab6de0f2fef5ec9f5732fbcf98f3b77d0e934dc89eae8342b2e3f8d98757",
   "bot/wallets.json": "dd079e8f94ee041def1561098d89936200b8a631e7bcbe1d0bd943a3fad38e3d",
-  "ui.html": "7f09e5ca5e0c05cff9f32d49a63ecab1dc07eaf2b6367793e169b6bed786d973",
-  "app/hatcryptobot.py": "2cee19e57bf4ed0c125a7d91d5582084d9ed8296f3314c2fddade5e94a4d645c"
+  "ui.html": "183ec24055ad40093a7bce409c3a2c3e5daef27e3ab86d80cc1be8ac30322099",
+  "app/hatcryptobot.py": "f006e99ae2f23da89f9afecdd68406862071821be3d57007c1c5d4291e85d16b"
  }
 }
