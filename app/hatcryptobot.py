@@ -34,7 +34,7 @@ PORT = int(os.environ.get("HCB_PORT", "8777"))
 KEEP = {"config.json", ".env", "wallets.json", "events.json", "state.json", "sniper_state.json", "copy_state.json"}
 PROCS = {}                                                  # name -> Popen
 LIVE = {}                                                   # name -> started in live mode (for restarts)
-APP_VERSION = "1.15.0"
+APP_VERSION = "1.15.1"
 # "open this coin" buttons; {mint} = token address. Editable in config.json → open_links.
 DEFAULT_LINKS = {"Axiom": "https://axiom.trade/meme/{mint}?chain=sol",
                  "Padre": "https://trade.padre.gg/trade/solana/{mint}",
@@ -917,6 +917,12 @@ class H(BaseHTTPRequestHandler):
                 if b.get("wallet") and not parse_keypair(b["wallet"]):
                     return self._send(400, {"ok": False, "msg": "that is not a Solana private key — nothing saved. "
                                                                  "(The Jupiter key goes in the Jupiter box.)"})
+                old_key = read_env().get("SOLANA_PRIVATE_KEY")
+                if b.get("wallet") and old_key and old_key.strip() != b["wallet"].strip():
+                    # never lose the previous wallet: back it up before switching (e.g. to an Axiom / Padre wallet)
+                    (BOT / f"wallet-backup-{time.strftime('%Y%m%d-%H%M%S')}-replaced.txt").write_text(
+                        "HatCryptoBot — previous bot wallet, replaced. Keep this file private.\n"
+                        f"Private key (Phantom > Add account > Import Private Key): {old_key}\n", encoding="utf-8")
                 write_env({"SOLANA_PRIVATE_KEY": b.get("wallet"), "JUPITER_API_KEY": b.get("jupiter"), "RPC_URL": b.get("rpc"),
                            "REDDIT_CLIENT_ID": b.get("reddit_id"), "REDDIT_CLIENT_SECRET": b.get("reddit_secret"),
                            "X_BEARER_TOKEN": b.get("x_token"), "CRYPTOPANIC_KEY": b.get("cryptopanic"),
